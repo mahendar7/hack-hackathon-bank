@@ -1,121 +1,73 @@
 import { useState } from 'react';
-import { useNavigate, Outlet } from 'react-router-dom';
-import {
-  AppBar,
-  Toolbar,
-  Container,
-  Button,
-  Box,
-  Drawer,
-  IconButton,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import { useAppDispatch } from '../app/hooks';
-import { logout } from '../features/auth/authSlice';
+import { useSetAtom } from 'jotai';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { AUTH_ENABLED } from '../app/config';
+import { logoutAtom } from '../features/auth/authAtoms';
+import { BankIcon, MenuIcon } from './ui/Icons';
+
+const navItems = [
+  { label: 'Dashboard', path: '/app/dashboard' },
+  { label: 'Beneficiaries', path: '/app/beneficiaries' },
+  { label: 'Transfer', path: '/app/transfer' },
+  { label: 'Profile', path: '/app/profile' },
+];
+
+const navStyles = 'rounded-md px-3 py-2 text-left text-sm font-medium hover:bg-white/10';
 
 export function Layout() {
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
-  const navItems = [
-    { label: 'Dashboard', path: '/app/dashboard' },
-    { label: 'Beneficiaries', path: '/app/beneficiaries' },
-    { label: 'Transfer', path: '/app/transfer' },
-    { label: 'Profile', path: '/app/profile' },
-  ];
+  const logout = useSetAtom(logoutAtom);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = () => {
-    dispatch(logout());
+    logout();
     navigate('/login');
   };
 
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen);
-  };
-
-  const drawerContent = (
-    <List>
-      {navItems.map((item) => (
-        <ListItem key={item.path} disablePadding>
-          <ListItemButton
-            onClick={() => {
-              navigate(item.path);
-              setMobileOpen(false);
-            }}
-          >
-            <ListItemText primary={item.label} />
-          </ListItemButton>
-        </ListItem>
-      ))}
-    </List>
-  );
-
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <AppBar position="static">
-        <Toolbar>
-          <Box sx={{ flex: 1 }}>
-            <Button
-              color="inherit"
-              onClick={() => navigate('/app/dashboard')}
-              sx={{ fontSize: '1.25rem', fontWeight: 'bold' }}
-            >
-              My Bank
-            </Button>
-          </Box>
+    <div className="flex min-h-screen flex-col">
+      <header className="bg-brand-900 text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between px-4 py-3">
+          <Link to="/app/dashboard" className="flex items-center gap-2 text-xl font-bold">
+            <BankIcon className="size-6" />
+            My Bank
+          </Link>
 
-          {isMobile ? (
-            <>
-              <IconButton
-                color="inherit"
-                aria-label="open drawer"
-                onClick={handleDrawerToggle}
-              >
-                <MenuIcon />
-              </IconButton>
-              <Drawer
-                anchor="right"
-                open={mobileOpen}
-                onClose={handleDrawerToggle}
-              >
-                {drawerContent}
-              </Drawer>
-            </>
-          ) : (
-            <>
-              <Box sx={{ display: 'flex', gap: 2 }}>
-                {navItems.map((item) => (
-                  <Button
-                    key={item.path}
-                    color="inherit"
-                    onClick={() => navigate(item.path)}
-                  >
-                    {item.label}
-                  </Button>
-                ))}
-              </Box>
-              <Box sx={{ ml: 2 }}>
-                <Button color="inherit" onClick={handleLogout}>
-                  Logout
-                </Button>
-              </Box>
-            </>
-          )}
-        </Toolbar>
-      </AppBar>
+          <button
+            type="button"
+            className="rounded-md p-2 hover:bg-white/10 sm:hidden"
+            aria-label="Toggle navigation"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <MenuIcon className="size-6" />
+          </button>
 
-      <Container maxWidth="lg" sx={{ py: 3, flex: 1 }}>
+          <nav
+            className={`${menuOpen ? 'flex' : 'hidden'} w-full flex-col gap-1 pt-2 sm:flex sm:w-auto sm:flex-row sm:pt-0`}
+          >
+            {navItems.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                onClick={() => setMenuOpen(false)}
+                className={({ isActive }) => `${navStyles} ${isActive ? 'bg-white/15' : ''}`}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+            {AUTH_ENABLED && (
+              <button type="button" onClick={handleLogout} className={navStyles}>
+                Logout
+              </button>
+            )}
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         <Outlet />
-      </Container>
-    </Box>
+      </main>
+    </div>
   );
 }

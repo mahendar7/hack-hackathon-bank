@@ -1,20 +1,13 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import type { SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import {
-  Container,
-  Box,
-  TextField,
-  Button,
-  Typography,
-  Card,
-  CardContent,
-  Alert,
-  Link,
-} from '@mui/material';
+import { AuthCard } from '../../components/AuthCard';
+import { Alert } from '../../components/ui/Alert';
+import { TextField } from '../../components/ui/TextField';
+import { buttonStyles, linkStyles } from '../../components/ui/styles';
 
 const loginSchema = z.object({
   customerId: z.string().min(1, 'Customer ID is required'),
@@ -24,7 +17,6 @@ const loginSchema = z.object({
 type LoginFormInputs = z.infer<typeof loginSchema>;
 
 export function LoginPage() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const isExpired = searchParams.get('expired') === '1';
@@ -41,95 +33,54 @@ export function LoginPage() {
     try {
       setError(null);
       // TODO: Implement login API call
-      console.log('Login attempt:', data);
-      // navigate('/dashboard');
+      console.log('Login attempt for customer:', data.customerId);
+      // navigate('/app/dashboard');
     } catch {
       setError('Login failed. Please try again.');
     }
   };
 
   return (
-    <Container maxWidth="sm">
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '100vh',
-        }}
-      >
-        <Card sx={{ width: '100%', boxShadow: 3 }}>
-          <CardContent sx={{ p: 4 }}>
-            <Typography variant="h4" sx={{ mb: 3, textAlign: 'center' }}>
-              My Bank Login
-            </Typography>
+    <AuthCard title="My Bank Login">
+      <div className="space-y-4">
+        {isExpired && (
+          <Alert severity="warning">Your session has expired. Please log in again.</Alert>
+        )}
+        {error && <Alert severity="error">{error}</Alert>}
 
-            {isExpired && (
-              <Alert severity="warning" sx={{ mb: 2 }}>
-                Your session has expired. Please log in again.
-              </Alert>
-            )}
+        <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <TextField
+            label="Customer ID"
+            placeholder="Enter your customer ID"
+            autoComplete="username"
+            {...register('customerId')}
+            error={errors.customerId?.message}
+          />
+          <TextField
+            label="Password"
+            type="password"
+            placeholder="Enter your password"
+            autoComplete="current-password"
+            {...register('password')}
+            error={errors.password?.message}
+          />
+          <button type="submit" className={`${buttonStyles.primary} w-full`}>
+            Login
+          </button>
+        </form>
 
-            {error && (
-              <Alert severity="error" sx={{ mb: 2 }}>
-                {error}
-              </Alert>
-            )}
-
-            <form onSubmit={handleSubmit(onSubmit)}>
-              <TextField
-                fullWidth
-                label="Customer ID"
-                placeholder="Enter your customer ID"
-                margin="normal"
-                {...register('customerId')}
-                error={!!errors.customerId}
-                helperText={errors.customerId?.message}
-              />
-
-              <TextField
-                fullWidth
-                label="Password"
-                type="password"
-                placeholder="Enter your password"
-                margin="normal"
-                {...register('password')}
-                error={!!errors.password}
-                helperText={errors.password?.message}
-              />
-
-              <Button
-                fullWidth
-                variant="contained"
-                type="submit"
-                sx={{ mt: 3, mb: 2 }}
-              >
-                Login
-              </Button>
-            </form>
-
-            <Typography variant="body2" sx={{ textAlign: 'center', mt: 2 }}>
-              Don't have an account?{' '}
-              <Link
-                onClick={() => navigate('/register')}
-                sx={{ cursor: 'pointer' }}
-              >
-                Register here
-              </Link>
-            </Typography>
-
-            <Typography variant="body2" sx={{ textAlign: 'center', mt: 1 }}>
-              <Link
-                onClick={() => navigate('/')}
-                sx={{ cursor: 'pointer' }}
-              >
-                Back to home
-              </Link>
-            </Typography>
-          </CardContent>
-        </Card>
-      </Box>
-    </Container>
+        <p className="text-center text-sm">
+          Don't have an account?{' '}
+          <Link to="/register" className={linkStyles}>
+            Register here
+          </Link>
+        </p>
+        <p className="text-center text-sm">
+          <Link to="/" className={linkStyles}>
+            Back to home
+          </Link>
+        </p>
+      </div>
+    </AuthCard>
   );
 }

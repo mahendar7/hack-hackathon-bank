@@ -1,6 +1,8 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import { AUTH_ENABLED } from "./config";
 import { Layout } from "../components/Layout";
-import { ProtectedRoute } from "../components/ProtectedRoute";
+// TODO: Re-enable once authentication is ready.
+// import { ProtectedRoute } from "../components/ProtectedRoute";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { NotFoundPage } from "../components/NotFoundPage";
 import { LoginPage } from "../features/auth/LoginPage";
@@ -12,13 +14,17 @@ import { FundTransferPage } from "../features/transfer/FundTransferPage";
 import { ProfilePage } from "../features/profile/ProfilePage";
 import { PublicPage } from "../features/public/PublicPage";
 
+const toDashboard = <Navigate to="/app/dashboard" replace />;
+
 export const router = createBrowserRouter([
   {
     path: "/",
-    element: (
+    element: AUTH_ENABLED ? (
       <ErrorBoundary>
         <PublicPage />
       </ErrorBoundary>
+    ) : (
+      toDashboard
     ),
   },
   {
@@ -32,67 +38,71 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: (
-          <ProtectedRoute>
-            <DashboardPage />
-          </ProtectedRoute>
+          // <ProtectedRoute>
+          <DashboardPage />
+          // </ProtectedRoute>
         ),
       },
       {
         path: "dashboard",
         element: (
-          <ProtectedRoute>
-            <DashboardPage />
-          </ProtectedRoute>
+          // <ProtectedRoute>
+          <DashboardPage />
+          // </ProtectedRoute>
         ),
       },
       {
         path: "accounts/:id",
         element: (
-          <ProtectedRoute>
-            <AccountDetailsPage />
-          </ProtectedRoute>
+          // <ProtectedRoute>
+          <AccountDetailsPage />
+          // </ProtectedRoute>
         ),
       },
       {
         path: "beneficiaries",
         element: (
-          <ProtectedRoute>
-            <BeneficiariesPage />
-          </ProtectedRoute>
+          // <ProtectedRoute>
+          <BeneficiariesPage />
+          // </ProtectedRoute>
         ),
       },
       {
         path: "transfer",
         element: (
-          <ProtectedRoute>
-            <FundTransferPage />
-          </ProtectedRoute>
+          // <ProtectedRoute>
+          <FundTransferPage />
+          // </ProtectedRoute>
         ),
       },
       {
         path: "profile",
         element: (
-          <ProtectedRoute>
-            <ProfilePage />
-          </ProtectedRoute>
+          // <ProtectedRoute>
+          <ProfilePage />
+          // </ProtectedRoute>
         ),
       },
     ],
   },
   {
     path: "/login",
-    element: (
+    element: AUTH_ENABLED ? (
       <ErrorBoundary>
         <LoginPage />
       </ErrorBoundary>
+    ) : (
+      toDashboard
     ),
   },
   {
     path: "/register",
-    element: (
+    element: AUTH_ENABLED ? (
       <ErrorBoundary>
         <RegisterPage />
       </ErrorBoundary>
+    ) : (
+      toDashboard
     ),
   },
   {

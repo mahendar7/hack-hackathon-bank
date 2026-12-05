@@ -1,5 +1,10 @@
 # My Bank App - Setup Complete ✅
 
+> **Stack change:** Redux Toolkit and MUI have been removed. State is managed with
+> **Jotai** (see `features/*/authAtoms.ts` and `atoms.ts`), validation with **Zod**,
+> and the UI is plain HTML styled with **Tailwind CSS** (shared pieces in
+> `components/ui/`). Parts of this document below still describe the old stack.
+
 ## Project Status
 - ✅ **Compilation**: TypeScript + React Compiler (Babel)
 - ✅ **Build**: Production bundle ready (791.40 KB minified)
