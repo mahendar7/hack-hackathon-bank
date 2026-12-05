@@ -78,3 +78,13 @@ export async function checkAuthToken(
 
   return data;
 }
+
+export function logoutUser(navigate?: (to: string, options?: { replace?: boolean }) => void): void {
+  clearCachedUser();
+
+  if (navigate) {
+    navigate('/login', { replace: true });
+  } else if (typeof window !== 'undefined') {
+    window.location.replace('/login');
+  }
+}

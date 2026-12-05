@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { AUTH_ENABLED } from '../app/config';
 import { useAppDispatch } from '../app/hooks';
 import { logout } from '../features/auth/authSlice';
+import { logoutUser } from '../services/jwtSession';
 import { api } from '../services/api';
 import { clearCachedUser } from '../services/jwtSession';
 import { BankIcon, MenuIcon } from './ui/Icons';
@@ -29,6 +30,7 @@ export function Layout({ children }: { children?: ReactNode }) {
     // Drops cached account data so the next user cannot see it.
     dispatch(api.util.resetApiState());
     navigate('/login');
+    logoutUser(navigate);
   };
 
   return (
