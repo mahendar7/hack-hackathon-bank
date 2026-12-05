@@ -78,6 +78,17 @@ describe('Account Details screen', () => {
     expect(screen.queryByText('2345678901')).not.toBeInTheDocument();
   });
 
+  it("shows an account to the customer who owns it", async () => {
+    apiFor(otherCustomers);
+    renderPage(<AccountDetailsPage />, {
+      path: '/app/accounts/:id',
+      url: '/app/accounts/ACC003',
+      customerId: 'CUST002',
+    });
+
+    expect(await screen.findByText('2345678901')).toBeInTheDocument();
+  });
+
   it('reports an unknown account as not found', async () => {
     fakeApi((url) =>
       url.pathname === '/api/profiles' ? { body: [profile] } : { status: 404, body: {} },

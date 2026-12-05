@@ -69,6 +69,14 @@ describe('Account Summary screen', () => {
     );
   });
 
+  it('loads the accounts of whoever is signed in', async () => {
+    const requests = fakeApi(() => ({ body: [] }));
+    renderPage(<DashboardPage />, { customerId: 'CUST002' });
+    await screen.findByText('No accounts found.');
+
+    expect(requests[0].searchParams.get('customerId')).toBe('CUST002');
+  });
+
   it('never asks for transactions when there are no accounts', async () => {
     const requests = fakeApi(() => ({ body: [] }));
     renderPage(<DashboardPage />);

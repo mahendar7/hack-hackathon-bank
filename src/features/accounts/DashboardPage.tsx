@@ -5,12 +5,13 @@ import { Spinner } from '../../components/ui/Spinner';
 import { buttonStyles } from '../../components/ui/styles';
 import { AccountCard } from './AccountCard';
 import { useGetAccountsQuery, useGetTransactionsQuery } from './accountsApi';
-import { MOCK_CUSTOMER_ID, RECENT_LIMIT } from './constants';
+import { RECENT_LIMIT } from './constants';
+import { getCurrentCustomerId } from './currentCustomer';
 import { TransactionsTable } from './TransactionsTable';
 
 export function DashboardPage() {
   // Data is re-fetched each time the page opens, so balances and status stay current.
-  const accountsQuery = useGetAccountsQuery(MOCK_CUSTOMER_ID, {
+  const accountsQuery = useGetAccountsQuery(getCurrentCustomerId(), {
     refetchOnMountOrArgChange: true,
   });
   const accounts = accountsQuery.data ?? [];

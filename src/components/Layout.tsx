@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AUTH_ENABLED } from '../app/config';
 import { useAppDispatch } from '../app/hooks';
 import { logout } from '../features/auth/authSlice';
@@ -18,6 +18,8 @@ const navStyles = 'rounded-md px-3 py-2 text-left text-sm font-medium hover:bg-w
 
 export function Layout({ children }: { children?: ReactNode }) {
   const navigate = useNavigate();
+  // Login lands on /app, which shows the dashboard.
+  const atAppRoot = useLocation().pathname === '/app';
   const dispatch = useAppDispatch();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -56,7 +58,10 @@ export function Layout({ children }: { children?: ReactNode }) {
                 key={item.path}
                 to={item.path}
                 onClick={() => setMenuOpen(false)}
-                className={({ isActive }) => `${navStyles} ${isActive ? 'bg-white/15' : ''}`}
+                className={({ isActive }) => {
+                  const current = isActive || (atAppRoot && item.path === '/app/dashboard');
+                  return `${navStyles} ${current ? 'bg-white/15' : ''}`;
+                }}
               >
                 {item.label}
               </NavLink>

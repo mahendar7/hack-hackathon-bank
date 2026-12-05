@@ -6,14 +6,15 @@ import { Spinner } from '../../components/ui/Spinner';
 import { buttonStyles, cardStyles } from '../../components/ui/styles';
 import { AccountTransactions } from './AccountTransactions';
 import { useGetAccountHolderNameQuery, useGetAccountQuery } from './accountsApi';
-import { MOCK_CUSTOMER_ID } from './constants';
+import { getCurrentCustomerId } from './currentCustomer';
 import { formatCurrency, formatDate } from './formatters';
 import { StatusBadge } from './StatusBadge';
 
 export function AccountDetailsPage() {
   const { id = '' } = useParams<{ id: string }>();
+  const customerId = getCurrentCustomerId();
   const accountQuery = useGetAccountQuery(id, { refetchOnMountOrArgChange: true });
-  const holderQuery = useGetAccountHolderNameQuery(MOCK_CUSTOMER_ID);
+  const holderQuery = useGetAccountHolderNameQuery(customerId);
   const account = accountQuery.currentData;
 
   const backLink = (
@@ -27,7 +28,7 @@ export function AccountDetailsPage() {
   // This is display only: the real access check belongs in the backend.
   const notFound =
     (accountQuery.error && 'status' in accountQuery.error && accountQuery.error.status === 404) ||
-    (account && account.customerId !== MOCK_CUSTOMER_ID);
+    (account && account.customerId !== customerId);
   const failed = accountQuery.isError || holderQuery.isError;
 
   if (notFound || failed) {
