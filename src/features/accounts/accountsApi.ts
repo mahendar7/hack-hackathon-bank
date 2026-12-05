@@ -4,8 +4,11 @@ import {
   accountsSchema,
   profilesSchema,
   transactionsSchema,
+  type Account,
   type Transaction,
 } from "./schemas";
+
+export type { Account } from "./schemas";
 
 export interface TransactionsQuery {
   accountIds: string[];
@@ -63,14 +66,3 @@ export const {
   useGetAccountHolderNameQuery,
   useGetTransactionsQuery,
 } = accountsApi;
-
-export interface Account {
-  id: string;
-  accountNumber: string;
-  customerId: string;
-  accountType: string;
-  balance: number;
-  currency: string;
-  status: string;
-  createdAt: string;
-}
