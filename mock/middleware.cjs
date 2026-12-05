@@ -228,6 +228,25 @@ function handleAuth(req, res, next) {
     return res.status(200).json(beneficiaries);
   }
 
+  // Handle GET /accounts - return user's accounts filtered by customerId
+  if (req.method === 'GET' && req.path === '/accounts') {
+    const customerId = req.query?.customerId;
+
+    console.log('[Accounts] Request customerId:', customerId);
+
+    if (!customerId) {
+      console.log('[Accounts] Missing customerId parameter');
+      return res.status(400).json({ error: 'Invalid request', message: 'customerId parameter is required' });
+    }
+
+    const dbPath = path.resolve(process.cwd(), 'db.json');
+    const dbContent = JSON.parse(fs.readFileSync(dbPath, 'utf8'));
+    const userAccounts = dbContent.accounts?.filter((acc) => acc.customerId === customerId) || [];
+
+    console.log('[Accounts] Returning accounts for customerId:', { customerId, count: userAccounts.length });
+    return res.status(200).json(userAccounts);
+  }
+
   if (req.method === 'POST' && req.path === '/transfer/send-otp') {
     const { customerId, fromAccountId, toAccountId, amount } = req.body;
 

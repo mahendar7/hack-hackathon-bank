@@ -38,11 +38,12 @@ interface TransferFormProps {
 }
 
 export function TransferForm({ error, success, onSuccess }: TransferFormProps) {
+  const cachedUser = getCachedUser();
+  
   const { data: beneficiaries = [], isLoading: isBeneficiariesLoading } =
     useGetBeneficiariesQuery();
   const { data: accounts = [], isLoading: isAccountsLoading } =
-    useGetAccountsQuery();
-  const cachedUser = getCachedUser();
+    useGetAccountsQuery(cachedUser?.customerId || '', { skip: !cachedUser?.customerId });
 
   const [sendOtp, { isLoading: isSendingOtp }] = useSendOtpMutation();
 
