@@ -87,7 +87,7 @@
       "name": "Deepak Sharma",
       "accountNumber": "3456789012",
       "bankName": "My Bank",
-      "ifscCode": "MYBANK0002",
+      "ifscCode": "MYBANK00002",
       "relationship": "Colleague",
       "createdAt": "2024-02-15T14:30:00Z"
     },

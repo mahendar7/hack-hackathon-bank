@@ -1,33 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Alert,
-  Avatar,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Collapse,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  InputAdornment,
-  Paper,
-  Skeleton,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { alpha } from '@mui/material/styles';
-import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
-import PersonAddAlt1Icon from '@mui/icons-material/PersonAddAlt1';
-import SearchIcon from '@mui/icons-material/Search';
-import SearchOffIcon from '@mui/icons-material/SearchOff';
-import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
 import { useAppSelector } from '../../app/hooks';
+import { Alert } from '../../components/ui/Alert';
+import { Spinner } from '../../components/ui/Spinner';
+import { buttonStyles, cardStyles } from '../../components/ui/styles';
 import { BENEFICIARY_RELATIONSHIPS } from '../../types/index';
 import type {
   Beneficiary,
@@ -45,19 +21,16 @@ import {
 import { BeneficiaryCard } from './BeneficiaryCard';
 import { BeneficiaryFormDialog } from './BeneficiaryFormDialog';
 import { maskAccountNumber } from './beneficiaryDisplay';
+import { CloseIcon, SearchIcon, UserPlusIcon, UsersIcon, WarningIcon } from './beneficiaryIcons';
+import { dangerButtonStyles, inputStyles, successAlertStyles } from './beneficiaryStyles';
 import type { BeneficiaryFormData } from './beneficiaryValidation';
+import { Modal } from './Modal';
 
 /**
  * Login is not wired up yet, so in development fall back to the first seeded
  * customer. Remove the fallback once the auth flow stores customerId.
  */
 const DEV_FALLBACK_CUSTOMER_ID = import.meta.env.DEV ? 'CUST001' : undefined;
-
-const CARD_GRID = {
-  display: 'grid',
-  gap: 2,
-  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
-} as const;
 
 type DialogState =
   | { kind: 'closed' }
@@ -66,32 +39,19 @@ type DialogState =
 
 function EmptyState({ onAdd }: { onAdd: () => void }) {
   return (
-    <Paper
-      variant="outlined"
-      sx={{ borderRadius: 3, borderStyle: 'dashed', py: 8, px: 3, textAlign: 'center' }}
-    >
-      <Avatar
-        sx={(theme) => ({
-          width: 72,
-          height: 72,
-          mx: 'auto',
-          mb: 2,
-          bgcolor: alpha(theme.palette.primary.main, 0.1),
-          color: 'primary.main',
-        })}
-      >
-        <PeopleAltOutlinedIcon sx={{ fontSize: 36 }} />
-      </Avatar>
-      <Typography variant="h6" sx={{ fontWeight: 600 }}>
-        No beneficiaries yet
-      </Typography>
-      <Typography color="text.secondary" sx={{ mt: 0.5, mb: 3 }}>
+    <div className={`${cardStyles} border-dashed px-6 py-12 text-center`}>
+      <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+        <UsersIcon className="size-7" />
+      </span>
+      <h2 className="text-lg font-semibold">No beneficiaries yet</h2>
+      <p className="mt-1 mb-5 text-sm text-slate-500">
         Add someone you pay regularly to make transfers quicker.
-      </Typography>
-      <Button variant="contained" startIcon={<PersonAddAlt1Icon />} onClick={onAdd}>
+      </p>
+      <button type="button" className={buttonStyles.primary} onClick={onAdd}>
+        <UserPlusIcon className="size-4" />
         Add your first beneficiary
-      </Button>
-    </Paper>
+      </button>
+    </div>
   );
 }
 
@@ -199,134 +159,115 @@ export function BeneficiariesPage() {
   const openAdd = () => openDialog({ kind: 'form', beneficiary: null });
 
   return (
-    <Box>
+    <div>
       {/* Header */}
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={2}
-        sx={{ mb: 3, justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' } }}
-      >
-        <Box>
-          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-            <Typography variant="h4" sx={{ fontWeight: 700 }}>
-              Beneficiaries
-            </Typography>
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold">Beneficiaries</h1>
             {!isLoading && beneficiaries.length > 0 && (
-              <Chip label={beneficiaries.length} size="small" color="primary" />
+              <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
+                {beneficiaries.length}
+              </span>
             )}
-          </Stack>
-          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+          </div>
+          <p className="text-sm text-slate-500">
             Manage the people and businesses you send money to.
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          size="large"
-          startIcon={<PersonAddAlt1Icon />}
-          onClick={openAdd}
-          sx={{ borderRadius: 2, px: 3, boxShadow: 'none' }}
-        >
+          </p>
+        </div>
+        <button type="button" className={buttonStyles.primary} onClick={openAdd}>
+          <UserPlusIcon className="size-4" />
           Add beneficiary
-        </Button>
-      </Stack>
+        </button>
+      </div>
 
       {/* Inline status messages */}
-      <Collapse in={!!successMessage}>
-        <Alert severity="success" sx={{ mb: 2, borderRadius: 2 }} onClose={() => setSuccessMessage(null)}>
-          {successMessage}
-        </Alert>
-      </Collapse>
+      {successMessage && (
+        <div role="status" className={`${successAlertStyles} mb-4 flex items-center gap-3`}>
+          <span className="flex-1">{successMessage}</span>
+          <button
+            type="button"
+            aria-label="Dismiss"
+            onClick={() => setSuccessMessage(null)}
+            className="rounded p-0.5 hover:bg-green-100"
+          >
+            <CloseIcon className="size-4" />
+          </button>
+        </div>
+      )}
 
       {isError && (
-        <Alert
-          severity="error"
-          sx={{ mb: 2, borderRadius: 2 }}
-          action={
-            <Button color="inherit" size="small" onClick={() => refetch()}>
-              Retry
-            </Button>
-          }
-        >
-          Could not load beneficiaries.
-        </Alert>
+        <div className="mb-4">
+          <Alert severity="error">
+            <div className="flex items-center justify-between gap-3">
+              <span>Could not load beneficiaries.</span>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="rounded-md px-2 py-1 font-semibold hover:bg-red-100"
+              >
+                Retry
+              </button>
+            </div>
+          </Alert>
+        </div>
       )}
 
       {/* Search and filters */}
       {beneficiaries.length > 0 && (
-        <Paper variant="outlined" sx={{ p: 2, mb: 3, borderRadius: 3 }}>
-          <TextField
-            fullWidth
-            size="small"
-            placeholder="Search by name, bank, IFSC or last digits of account"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon color="action" />
-                  </InputAdornment>
-                ),
-                sx: { borderRadius: 2 },
-              },
-            }}
-          />
-          <Stack direction="row" sx={{ mt: 1.5, flexWrap: 'wrap', gap: 1 }}>
+        <div className={`${cardStyles} mb-4 p-4`}>
+          <div className="relative">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              aria-label="Search beneficiaries"
+              placeholder="Search by name, bank, IFSC or last digits of account"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className={`${inputStyles} pl-9`}
+            />
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter by relationship">
             {(['All', ...BENEFICIARY_RELATIONSHIPS] as const).map((r) => {
               const selected = relationshipFilter === r;
               return (
-                <Chip
+                <button
                   key={r}
-                  label={r}
-                  clickable
-                  color={selected ? 'primary' : 'default'}
-                  variant={selected ? 'filled' : 'outlined'}
+                  type="button"
+                  aria-pressed={selected}
                   onClick={() => setRelationshipFilter(r)}
-                />
+                  className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
+                    selected
+                      ? 'border-brand-600 bg-brand-600 text-white'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {r}
+                </button>
               );
             })}
-          </Stack>
-        </Paper>
+          </div>
+        </div>
       )}
 
       {/* Content */}
       {isLoading ? (
-        <Box sx={CARD_GRID} aria-busy="true" aria-label="Loading beneficiaries">
-          {Array.from({ length: 3 }, (_, i) => (
-            <Card key={i} variant="outlined" sx={{ borderRadius: 3 }}>
-              <CardContent sx={{ p: 2.5 }}>
-                <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-                  <Skeleton variant="circular" width={48} height={48} />
-                  <Box sx={{ flex: 1 }}>
-                    <Skeleton width="60%" />
-                    <Skeleton width="30%" />
-                  </Box>
-                </Stack>
-                <Skeleton sx={{ mt: 2 }} />
-                <Skeleton width="80%" />
-              </CardContent>
-            </Card>
-          ))}
-        </Box>
+        <Spinner label="Loading beneficiaries" />
       ) : isError ? null : beneficiaries.length === 0 ? (
         <EmptyState onAdd={openAdd} />
       ) : filtered.length === 0 ? (
-        <Box sx={{ py: 6, textAlign: 'center', color: 'text.secondary' }}>
-          <SearchOffIcon sx={{ fontSize: 48, mb: 1, opacity: 0.6 }} />
-          <Typography variant="subtitle1" color="text.primary" sx={{ fontWeight: 600 }}>
-            No matching beneficiaries
-          </Typography>
-          <Typography variant="body2" sx={{ mb: 2 }}>
-            Try a different search or relationship filter.
-          </Typography>
+        <div className="py-10 text-center text-slate-500">
+          <SearchIcon className="mx-auto mb-2 size-10 text-slate-300" />
+          <p className="font-semibold text-slate-900">No matching beneficiaries</p>
+          <p className="mb-3 text-sm">Try a different search or relationship filter.</p>
           {isFiltering && (
-            <Button onClick={clearFilters} size="small">
+            <button type="button" className={buttonStyles.text} onClick={clearFilters}>
               Clear filters
-            </Button>
+            </button>
           )}
-        </Box>
+        </div>
       ) : (
-        <Box sx={CARD_GRID}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((b) => (
             <BeneficiaryCard
               key={b.id}
@@ -340,7 +281,7 @@ export function BeneficiariesPage() {
               }}
             />
           ))}
-        </Box>
+        </div>
       )}
 
       <BeneficiaryFormDialog
@@ -353,58 +294,47 @@ export function BeneficiariesPage() {
       />
 
       {/* Delete confirmation */}
-      <Dialog
+      <Modal
         open={dialog.kind === 'delete'}
-        onClose={isDeleting ? undefined : closeDialog}
-        maxWidth="xs"
-        fullWidth
-        slotProps={{ paper: { sx: { borderRadius: 3 } } }}
+        onClose={closeDialog}
+        busy={isDeleting}
+        size="md"
+        title="Delete beneficiary?"
+        icon={
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+            <WarningIcon className="size-5" />
+          </span>
+        }
       >
-        <DialogTitle sx={{ textAlign: 'center', pt: 4 }}>
-          <Avatar
-            sx={(theme) => ({
-              width: 56,
-              height: 56,
-              mx: 'auto',
-              mb: 2,
-              bgcolor: alpha(theme.palette.error.main, 0.1),
-              color: 'error.main',
-            })}
-          >
-            <WarningAmberRoundedIcon fontSize="large" />
-          </Avatar>
-          Delete beneficiary?
-        </DialogTitle>
-        <DialogContent sx={{ textAlign: 'center' }}>
-          {deleteError && (
-            <Alert severity="error" sx={{ mb: 2, textAlign: 'left' }}>
-              {deleteError}
-            </Alert>
-          )}
+        <div className="space-y-4 px-5 py-5 text-sm text-slate-600">
+          {deleteError && <Alert severity="error">{deleteError}</Alert>}
           {dialog.kind === 'delete' && (
-            <DialogContentText>
-              <strong>{dialog.beneficiary.name}</strong> (A/C{' '}
+            <p>
+              <strong className="text-slate-900">{dialog.beneficiary.name}</strong> (A/C{' '}
               {maskAccountNumber(dialog.beneficiary.accountNumber)}) will be removed. You will need
               to add them again to transfer funds.
-            </DialogContentText>
+            </p>
           )}
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
-          <Button fullWidth variant="outlined" onClick={closeDialog} disabled={isDeleting}>
+        </div>
+        <div className="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4">
+          <button
+            type="button"
+            className={buttonStyles.outline}
+            onClick={closeDialog}
+            disabled={isDeleting}
+          >
             Cancel
-          </Button>
-          <Button
-            fullWidth
-            color="error"
-            variant="contained"
+          </button>
+          <button
+            type="button"
+            className={dangerButtonStyles}
             onClick={handleDeleteConfirm}
             disabled={isDeleting}
-            sx={{ boxShadow: 'none' }}
           >
             {isDeleting ? 'Deleting…' : 'Delete'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
+          </button>
+        </div>
+      </Modal>
+    </div>
   );
 }

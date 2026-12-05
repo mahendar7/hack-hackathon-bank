@@ -1,22 +1,5 @@
-import {
-  Avatar,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Divider,
-  IconButton,
-  Stack,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import { alpha } from '@mui/material/styles';
-import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined';
-import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import SendRoundedIcon from '@mui/icons-material/SendRounded';
-import type { ReactNode } from 'react';
+import { BankIcon } from '../../components/ui/Icons';
+import { buttonStyles, cardStyles } from '../../components/ui/styles';
 import type { Beneficiary } from '../../types/index';
 import {
   RELATIONSHIP_COLOR,
@@ -24,6 +7,8 @@ import {
   getInitials,
   maskAccountNumber,
 } from './beneficiaryDisplay';
+import { PencilIcon, SendIcon, TrashIcon } from './beneficiaryIcons';
+import { iconButtonStyles } from './beneficiaryStyles';
 
 interface BeneficiaryCardProps {
   beneficiary: Beneficiary;
@@ -32,134 +17,79 @@ interface BeneficiaryCardProps {
   onTransfer: () => void;
 }
 
-function Detail({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <Box sx={{ minWidth: 0 }}>
-      <Typography
-        variant="caption"
-        color="text.secondary"
-        sx={{ textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: 500 }}
-      >
-        {label}
-      </Typography>
-      <Typography variant="body2" sx={{ fontWeight: 500 }} noWrap>
-        {children}
-      </Typography>
-    </Box>
-  );
-}
-
 export function BeneficiaryCard({ beneficiary: b, onEdit, onDelete, onTransfer }: BeneficiaryCardProps) {
-  const color = RELATIONSHIP_COLOR[b.relationship] ?? 'primary';
+  const colors = RELATIONSHIP_COLOR[b.relationship] ?? RELATIONSHIP_COLOR.Other;
 
   return (
-    <Card
-      variant="outlined"
-      sx={(theme) => ({
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        borderRadius: 3,
-        transition: 'box-shadow 160ms ease, transform 160ms ease, border-color 160ms ease',
-        '&:hover': {
-          boxShadow: theme.shadows[4],
-          transform: 'translateY(-2px)',
-          borderColor: alpha(theme.palette[color].main, 0.4),
-        },
-      })}
-    >
-      <CardContent
-        sx={{ p: 2.5, '&:last-child': { pb: 2.5 }, flex: 1, display: 'flex', flexDirection: 'column' }}
-      >
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-          <Avatar
-            sx={(theme) => ({
-              width: 48,
-              height: 48,
-              fontWeight: 600,
-              bgcolor: alpha(theme.palette[color].main, 0.12),
-              color: theme.palette[color].dark,
-            })}
-          >
-            {getInitials(b.name)}
-          </Avatar>
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, lineHeight: 1.3 }} noWrap>
-              {b.name}
-            </Typography>
-            <Chip
-              label={b.relationship}
-              size="small"
-              color={color}
-              variant="outlined"
-              sx={{ mt: 0.5, height: 22, fontSize: 12 }}
-            />
-          </Box>
-          <Stack direction="row" sx={{ alignSelf: 'flex-start', mr: -1, mt: -0.5 }}>
-            <Tooltip title="Edit">
-              <IconButton size="small" aria-label={`Edit ${b.name}`} onClick={onEdit}>
-                <EditOutlinedIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title="Delete">
-              <IconButton
-                size="small"
-                aria-label={`Delete ${b.name}`}
-                onClick={onDelete}
-                sx={{ '&:hover': { color: 'error.main' } }}
-              >
-                <DeleteOutlinedIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          </Stack>
-        </Stack>
-
-        <Divider sx={{ my: 2 }} />
-
-        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
-          <Detail label="Account">
-            <Box component="span" sx={{ fontFamily: 'monospace', letterSpacing: 0.5 }}>
-              {maskAccountNumber(b.accountNumber)}
-            </Box>
-          </Detail>
-          <Detail label="IFSC">
-            <Box component="span" sx={{ fontFamily: 'monospace', letterSpacing: 0.5 }}>
-              {b.ifscCode}
-            </Box>
-          </Detail>
-        </Box>
-
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{ mt: 2, alignItems: 'center', color: 'text.secondary' }}
+    <article className={`${cardStyles} flex flex-col p-4`}>
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className={`flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${colors.avatar}`}
         >
-          <AccountBalanceOutlinedIcon sx={{ fontSize: 18 }} />
-          <Typography variant="body2" noWrap sx={{ flex: 1 }}>
-            {b.bankName}
-          </Typography>
-          {b.createdAt && (
-            <Typography variant="caption" sx={{ whiteSpace: 'nowrap' }}>
-              Added {formatDate(b.createdAt)}
-            </Typography>
-          )}
-        </Stack>
-
-        {/* mt: 'auto' pushes the button to the bottom so buttons line up across a row. */}
-        <Box sx={{ mt: 'auto', pt: 2 }}>
-          <Button
-            fullWidth
-            variant="contained"
-            disableElevation
-            startIcon={<SendRoundedIcon />}
-            onClick={onTransfer}
-            aria-label={`Send money to ${b.name}`}
-            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+          {getInitials(b.name)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate font-semibold">{b.name}</h2>
+          <span
+            className={`mt-0.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${colors.badge}`}
           >
-            Send money
-          </Button>
-        </Box>
-      </CardContent>
-    </Card>
+            {b.relationship}
+          </span>
+        </div>
+        <div className="-mr-1 flex self-start">
+          <button
+            type="button"
+            className={iconButtonStyles}
+            onClick={onEdit}
+            aria-label={`Edit ${b.name}`}
+            title="Edit"
+          >
+            <PencilIcon className="size-4" />
+          </button>
+          <button
+            type="button"
+            className={`${iconButtonStyles} hover:bg-red-50 hover:text-red-600`}
+            onClick={onDelete}
+            aria-label={`Delete ${b.name}`}
+            title="Delete"
+          >
+            <TrashIcon className="size-4" />
+          </button>
+        </div>
+      </div>
+
+      <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-200 pt-4 text-sm">
+        <div>
+          <dt className="text-xs text-slate-500">Account</dt>
+          <dd className="font-mono font-medium">{maskAccountNumber(b.accountNumber)}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-slate-500">IFSC</dt>
+          <dd className="font-mono font-medium">{b.ifscCode}</dd>
+        </div>
+      </dl>
+
+      <p className="mt-3 flex items-center gap-2 text-sm text-slate-500">
+        <BankIcon className="size-4 shrink-0" />
+        <span className="flex-1 truncate">{b.bankName}</span>
+        {b.createdAt && (
+          <span className="text-xs whitespace-nowrap">Added {formatDate(b.createdAt)}</span>
+        )}
+      </p>
+
+      {/* mt-auto keeps the button at the bottom so buttons line up across a row. */}
+      <div className="mt-auto pt-4">
+        <button
+          type="button"
+          className={`${buttonStyles.primary} w-full`}
+          onClick={onTransfer}
+          aria-label={`Send money to ${b.name}`}
+        >
+          <SendIcon className="size-4" />
+          Send money
+        </button>
+      </div>
+    </article>
   );
 }
