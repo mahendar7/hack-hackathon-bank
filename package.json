@@ -10,9 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "mock:api": "json-server --watch db.json --port 3001 --middlewares ./mock/middleware.cjs",
-    "mock:api1": "json-server --watch db.json --port 3001 --middlewares ./mock/authMiddleware.cjs",
-    "dev:all": "concurrently \"npm run dev\" \"npm run mock:api\"",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "dev:all": "concurrently \"npm run dev\" \"npm run mock:api\""
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

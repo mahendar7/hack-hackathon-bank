@@ -3,7 +3,7 @@ export interface User {
   customerId?: string;
   name: string;
   email?: string;
-  role: 'customer' | 'admin';
+  role: "customer" | "admin";
 }
 
 export interface Account {
@@ -17,7 +17,7 @@ export interface Account {
 export interface Transaction {
   id: string;
   accountId: string;
-  type: 'credit' | 'debit';
+  type: "credit" | "debit";
   amount: number;
   description: string;
   timestamp: string;
@@ -33,14 +33,15 @@ export interface TransferNavigationState {
 }
 
 export const BENEFICIARY_RELATIONSHIPS = [
-  'Family',
-  'Friend',
-  'Colleague',
-  'Business',
-  'Other',
+  "Family",
+  "Friend",
+  "Colleague",
+  "Business",
+  "Other",
 ] as const;
 
-export type BeneficiaryRelationship = (typeof BENEFICIARY_RELATIONSHIPS)[number];
+export type BeneficiaryRelationship =
+  (typeof BENEFICIARY_RELATIONSHIPS)[number];
 
 export interface Beneficiary {
   id: string;

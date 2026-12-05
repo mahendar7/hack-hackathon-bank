@@ -1,6 +1,8 @@
 import { api } from '../../services/api';
 
 interface SendOtpRequest {
+  customerId: string;
+  fromAccountId: string;
   toAccountId: string;
   amount: number;
 }
@@ -11,8 +13,10 @@ interface SendOtpResponse {
 }
 
 interface VerifyOtpRequest {
+  customerId: string;
   otpId: string;
   otp: string;
+  fromAccountId: string;
   toAccountId: string;
   amount: number;
 }
@@ -57,4 +61,3 @@ export const fundTransferApi = api.injectEndpoints({
 });
 
 export const { useSendOtpMutation, useVerifyOtpMutation, useGetRecentTransactionsQuery } = fundTransferApi;
-

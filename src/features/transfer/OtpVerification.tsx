@@ -13,6 +13,7 @@ import {
   Divider,
   Alert,
 } from "@mui/material";
+import { getCachedUser } from "../../services/jwtSession";
 import { useVerifyOtpMutation } from "./fundTransferApi";
 import type { TransferFormInputs } from "./TransferForm";
 
@@ -39,6 +40,7 @@ export function OtpVerification({
   onSuccess,
   onBack,
 }: OtpVerificationProps) {
+  const cachedUser = getCachedUser();
   const [verifyOtp, { isLoading: isVerifying }] = useVerifyOtpMutation();
 
   const otpForm = useForm<OtpFormInputs>({
@@ -46,10 +48,16 @@ export function OtpVerification({
   });
 
   const handleSubmit: SubmitHandler<OtpFormInputs> = async (data) => {
+    if (!cachedUser?.customerId) {
+      console.error('[OtpVerification] No customerId available');
+      return;
+    }
     try {
       const response = await verifyOtp({
+        customerId: cachedUser.customerId,
         otpId,
         otp: data.otp,
+        fromAccountId: transferData.fromAccountId,
         toAccountId: transferData.toAccountId,
         amount: transferData.amount,
       }).unwrap();
@@ -65,8 +73,10 @@ export function OtpVerification({
       <CardHeader
         title="Verify OTP"
         subheader="Enter the 6-digit code sent to you"
-        titleTypographyProps={{ variant: "h6", fontWeight: 600 }}
-        subheaderTypographyProps={{ variant: "body2" }}
+        slotProps={{
+          title: { variant: "h6", sx: { fontWeight: 600 } },
+          subheader: { variant: "body2" }
+        }}
       />
       <Divider />
       <CardContent>

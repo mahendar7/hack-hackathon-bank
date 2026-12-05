@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import { TransferForm, type TransferFormInputs } from "./TransferForm";
 import { OtpVerification } from "./OtpVerification";
 import { TransferSuccess } from "./TransferSuccess";
@@ -58,20 +58,6 @@ export function FundTransferPage() {
 
   return (
     <Box>
-      <Typography
-        variant="h4"
-        sx={{
-          fontWeight: 700,
-          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-          backgroundClip: "text",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          mb: 4,
-        }}
-      >
-        Fund Transfer
-      </Typography>
-
       <Box
         sx={{
           display: "grid",
