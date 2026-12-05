@@ -156,6 +156,43 @@
       "referenceNumber": "REF005"
     }
   ],
+  "recentTransfers": [
+    {
+      "id": "TXN20240115001",
+      "date": "2024-01-15",
+      "beneficiary": "Amit Patel",
+      "amount": 5000,
+      "status": "success"
+    },
+    {
+      "id": "TXN20240114002",
+      "date": "2024-01-14",
+      "beneficiary": "Deepak Sharma",
+      "amount": 10000,
+      "status": "success"
+    },
+    {
+      "id": "TXN20240113003",
+      "date": "2024-01-13",
+      "beneficiary": "Amit Patel",
+      "amount": 2500,
+      "status": "success"
+    },
+    {
+      "id": "TXN20240112004",
+      "date": "2024-01-12",
+      "beneficiary": "Priya Singh",
+      "amount": 7500,
+      "status": "pending"
+    },
+    {
+      "id": "TXN20240111005",
+      "date": "2024-01-11",
+      "beneficiary": "Deepak Sharma",
+      "amount": 3000,
+      "status": "success"
+    }
+  ],
   "otps": [
     {
       "id": "OTP001",
