@@ -1,12 +1,10 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AUTH_ENABLED } from "./config";
 import { Layout } from "../components/Layout";
-// TODO: Re-enable once authentication is ready.
-// import { ProtectedRoute } from "../components/ProtectedRoute";
+import { ProtectedRoute } from "../components/ProtectedRoute";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { NotFoundPage } from "../components/NotFoundPage";
 import { LoginPage } from "../features/auth/LoginPage";
-import { RegisterPage } from "../features/auth/RegisterPage";
 import { DashboardPage } from "../features/accounts/DashboardPage";
 import { AccountDetailsPage } from "../features/accounts/AccountDetailsPage";
 import { BeneficiariesPage } from "../features/beneficiaries/BeneficiariesPage";
@@ -28,6 +26,18 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: "/dashboard",
+    element: (
+      <ErrorBoundary>
+        <Layout>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
+            <DashboardPage />
+          </ProtectedRoute>
+        </Layout>
+      </ErrorBoundary>
+    ),
+  },
+  {
     path: "/app",
     element: (
       <ErrorBoundary>
@@ -38,49 +48,49 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: (
-          // <ProtectedRoute>
-          <DashboardPage />
-          // </ProtectedRoute>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
+            <DashboardPage />
+          </ProtectedRoute>
         ),
       },
       {
         path: "dashboard",
         element: (
-          // <ProtectedRoute>
-          <DashboardPage />
-          // </ProtectedRoute>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
+            <DashboardPage />
+          </ProtectedRoute>
         ),
       },
       {
         path: "accounts/:id",
         element: (
-          // <ProtectedRoute>
-          <AccountDetailsPage />
-          // </ProtectedRoute>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
+            <AccountDetailsPage />
+          </ProtectedRoute>
         ),
       },
       {
         path: "beneficiaries",
         element: (
-          // <ProtectedRoute>
-          <BeneficiariesPage />
-          // </ProtectedRoute>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
+            <BeneficiariesPage />
+          </ProtectedRoute>
         ),
       },
       {
         path: "transfer",
         element: (
-          // <ProtectedRoute>
-          <FundTransferPage />
-          // </ProtectedRoute>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
+            <FundTransferPage />
+          </ProtectedRoute>
         ),
       },
       {
         path: "profile",
         element: (
-          // <ProtectedRoute>
-          <ProfilePage />
-          // </ProtectedRoute>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
+            <ProfilePage />
+          </ProtectedRoute>
         ),
       },
     ],
@@ -90,16 +100,6 @@ export const router = createBrowserRouter([
     element: AUTH_ENABLED ? (
       <ErrorBoundary>
         <LoginPage />
-      </ErrorBoundary>
-    ) : (
-      toDashboard
-    ),
-  },
-  {
-    path: "/register",
-    element: AUTH_ENABLED ? (
-      <ErrorBoundary>
-        <RegisterPage />
       </ErrorBoundary>
     ) : (
       toDashboard

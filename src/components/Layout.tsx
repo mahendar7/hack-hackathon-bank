@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { AUTH_ENABLED } from '../app/config';
 import { useAppDispatch } from '../app/hooks';
 import { logout } from '../features/auth/authSlice';
 import { api } from '../services/api';
+import { clearCachedUser } from '../services/jwtSession';
 import { BankIcon, MenuIcon } from './ui/Icons';
 
 const navItems = [
@@ -15,13 +16,14 @@ const navItems = [
 
 const navStyles = 'rounded-md px-3 py-2 text-left text-sm font-medium hover:bg-white/10';
 
-export function Layout() {
+export function Layout({ children }: { children?: ReactNode }) {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = () => {
     dispatch(logout());
+    clearCachedUser();
     // Drops cached account data so the next user cannot see it.
     dispatch(api.util.resetApiState());
     navigate('/login');
@@ -69,7 +71,7 @@ export function Layout() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-        <Outlet />
+        {children ?? <Outlet />}
       </main>
     </div>
   );
