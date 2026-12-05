@@ -1,142 +1,80 @@
-import type { SafeUser } from './authApi';
+export type UserRole = 'customer' | 'admin';
 
-export interface JwtPayload {
-  sub: string;
+export interface SessionUser {
+  id: string;
   customerId: string;
-  role: 'customer' | 'admin';
   name: string;
   email: string;
-  iat: number;
-  exp: number;
+  phone?: string;
+  role: UserRole;
 }
 
-export interface AuthSession {
-  token: string;
-  user: SafeUser;
-  expiresAt: number; // epoch ms
+export interface CheckTokenResponse {
+  valid: boolean;
+  expired?: boolean;
+  user?: SessionUser;
+  expiresAt?: number;
 }
 
-const TOKEN_STORAGE_KEY = 'mybank_jwt_token';
-const SESSION_STORAGE_KEY = 'mybank_jwt_session';
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || 'http://localhost:3001';
 
-function toBase64Url(input: string): string {
-  const bytes = new TextEncoder().encode(input);
-  let binary = '';
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const USER_CACHE_KEY = 'mybank_user';
+
+export function setCachedUser(user: SessionUser): void {
+  sessionStorage.setItem(USER_CACHE_KEY, JSON.stringify(user));
 }
 
-function fromBase64Url(base64Url: string): string {
-  const padded = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-  const normalized = padded + '='.repeat((4 - (padded.length % 4)) % 4);
-  const binary = atob(normalized);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return new TextDecoder().decode(bytes);
-}
-
-// Demo signing helper for json-server mock environment; move signing to backend in production
-async function signHmacSha256(signingInput: string, secret: string): Promise<string> {
-  if (globalThis.crypto?.subtle) {
-    const key = await globalThis.crypto.subtle.importKey(
-      'raw',
-      new TextEncoder().encode(secret),
-      { name: 'HMAC', hash: 'SHA-256' },
-      false,
-      ['sign']
-    );
-    const sigBuffer = await globalThis.crypto.subtle.sign(
-      'HMAC',
-      key,
-      new TextEncoder().encode(signingInput)
-    );
-    const bytes = new Uint8Array(sigBuffer);
-    let binary = '';
-    for (let i = 0; i < bytes.length; i++) {
-      binary += String.fromCharCode(bytes[i]);
-    }
-    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  }
-  return toBase64Url(`${signingInput}.${secret.slice(0, 8)}`);
-}
-
-export async function createJwtForUser(
-  user: SafeUser,
-  expiresInSeconds = 3600 // 1 hour default
-): Promise<AuthSession> {
-  const secret =
-    import.meta.env.VITE_JWT_SECRET || 'mybank-dev-secret-change-in-env';
-  const nowSec = Math.floor(Date.now() / 1000);
-  const expSec = nowSec + expiresInSeconds;
-
-  const header = { alg: 'HS256', typ: 'JWT' };
-  const payload: JwtPayload = {
-    sub: user.id,
-    customerId: user.customerId,
-    role: user.role,
-    name: user.name,
-    email: user.email,
-    iat: nowSec,
-    exp: expSec,
-  };
-
-  const encodedHeader = toBase64Url(JSON.stringify(header));
-  const encodedPayload = toBase64Url(JSON.stringify(payload));
-  const signingInput = `${encodedHeader}.${encodedPayload}`;
-  const signature = await signHmacSha256(signingInput, secret);
-  const token = `${signingInput}.${signature}`;
-
-  const session: AuthSession = {
-    token,
-    user,
-    expiresAt: expSec * 1000,
-  };
-
-  localStorage.setItem(TOKEN_STORAGE_KEY, token);
-  localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-  // Keep compatibility if any page reads mybank_user
-  localStorage.setItem('mybank_user', JSON.stringify(user));
-
-  return session;
-}
-
-export function decodeJwtPayload(token: string): JwtPayload | null {
+export function getCachedUser(): SessionUser | null {
   try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return null;
-    return JSON.parse(fromBase64Url(parts[1])) as JwtPayload;
+    const raw = sessionStorage.getItem(USER_CACHE_KEY);
+    return raw ? (JSON.parse(raw) as SessionUser) : null;
   } catch {
     return null;
   }
 }
 
-export function getValidJwtSession(): AuthSession | null {
-  try {
-    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) return null;
-
-    const session = JSON.parse(raw) as AuthSession;
-    const payload = decodeJwtPayload(session.token);
-    const nowSec = Math.floor(Date.now() / 1000);
-
-    if (!payload || payload.exp <= nowSec) {
-      clearJwtSession();
-      return null;
-    }
-
-    return session;
-  } catch {
-    clearJwtSession();
-    return null;
-  }
-}
-
-export function clearJwtSession(): void {
-  localStorage.removeItem(TOKEN_STORAGE_KEY);
-  localStorage.removeItem(SESSION_STORAGE_KEY);
+export function clearCachedUser(): void {
+  sessionStorage.removeItem(USER_CACHE_KEY);
+  localStorage.removeItem('mybank_jwt_token');
+  localStorage.removeItem('mybank_jwt_session');
   localStorage.removeItem('mybank_user');
+}
+
+export async function checkAuthToken(
+  bearerToken?: string
+): Promise<CheckTokenResponse> {
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+  };
+
+  if (bearerToken) {
+    headers.Authorization = `Bearer ${bearerToken}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/auth/checkToken`, {
+    method: 'POST',
+    credentials: 'include',
+    headers,
+    body: JSON.stringify(bearerToken ? { token: bearerToken } : {}),
+  });
+
+  if (response.status === 401) {
+    clearCachedUser();
+    return { valid: false, expired: true };
+  }
+
+  if (!response.ok) {
+    throw new Error(`Token check failed (HTTP ${response.status})`);
+  }
+
+  const data = (await response.json()) as CheckTokenResponse;
+  if (data.valid && data.user) {
+    setCachedUser(data.user);
+  } else {
+    clearCachedUser();
+  }
+
+  return data;
 }
