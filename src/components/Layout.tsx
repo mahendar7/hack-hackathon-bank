@@ -18,6 +18,7 @@ import {
 import MenuIcon from '@mui/icons-material/Menu';
 import { useAppDispatch } from '../app/hooks';
 import { logout } from '../features/auth/authSlice';
+import { logoutUser } from '../services/jwtSession';
 
 export function Layout() {
   const navigate = useNavigate();
@@ -45,6 +46,7 @@ export function Layout() {
   const handleLogout = () => {
     dispatch(logout());
     navigate('/login');
+    logoutUser(navigate);
   };
 
   const handleDrawerToggle = () => {
