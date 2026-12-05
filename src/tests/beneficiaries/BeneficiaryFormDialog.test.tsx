@@ -38,8 +38,7 @@ async function fillForm(accountNumber: string, ifsc: string) {
   await user.type(screen.getByLabelText(/confirm account number/i), accountNumber);
   await user.type(screen.getByLabelText(/ifsc code/i), ifsc);
   await user.type(screen.getByLabelText(/bank name/i), 'HDFC Bank');
-  await user.click(screen.getByRole('combobox', { name: /relationship/i }));
-  await user.click(await screen.findByRole('option', { name: 'Family' }));
+  await user.selectOptions(screen.getByRole('combobox', { name: /relationship/i }), 'Family');
   return user;
 }
 

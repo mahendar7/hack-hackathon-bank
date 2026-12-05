@@ -178,7 +178,7 @@ function renderPage({ customerId = 'CUST001' }: { customerId?: string } = {}) {
 }
 
 const cardFor = (name: string) =>
-  screen.getByRole('button', { name: `Send money to ${name}` }).closest('.MuiCard-root') as HTMLElement;
+  screen.getByRole('button', { name: `Send money to ${name}` }).closest('article') as HTMLElement;
 
 async function fillAddForm(
   user: ReturnType<typeof userEvent.setup>,
@@ -191,8 +191,7 @@ async function fillAddForm(
   await user.type(d.getByLabelText(/confirm account number/i), account);
   await user.type(d.getByLabelText(/ifsc code/i), ifsc);
   await user.type(d.getByLabelText(/bank name/i), bank);
-  await user.click(d.getByRole('combobox', { name: /relationship/i }));
-  await user.click(await screen.findByRole('option', { name: 'Family' }));
+  await user.selectOptions(d.getByRole('combobox', { name: /relationship/i }), 'Family');
   return d;
 }
 
@@ -418,7 +417,7 @@ describe('BeneficiariesPage – delete', () => {
 
     expect(await d.findByText('Try later')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('Amit Patel', { selector: 'h6' })).toBeInTheDocument();
+    expect(screen.getByText('Amit Patel', { selector: 'h2' })).toBeInTheDocument();
   });
 });
 

@@ -1,40 +1,19 @@
-import type { ReactNode } from 'react';
+import { useId } from 'react';
 import { useFormik } from 'formik';
-import {
-  Alert,
-  Avatar,
-  Box,
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Divider,
-  IconButton,
-  InputAdornment,
-  MenuItem,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { alpha } from '@mui/material/styles';
-import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined';
-import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
-import CloseIcon from '@mui/icons-material/Close';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import PersonAddAlt1Icon from '@mui/icons-material/PersonAddAlt1';
-import PinOutlinedIcon from '@mui/icons-material/PinOutlined';
-import TagOutlinedIcon from '@mui/icons-material/TagOutlined';
+import { Alert } from '../../components/ui/Alert';
+import { TextField } from '../../components/ui/TextField';
+import { buttonStyles } from '../../components/ui/styles';
 import { BENEFICIARY_RELATIONSHIPS } from '../../types/index';
 import type { Beneficiary } from '../../types/index';
-import { RELATIONSHIP_COLOR } from './beneficiaryDisplay';
+import { PencilIcon, UserPlusIcon } from './beneficiaryIcons';
+import { inputStyles } from './beneficiaryStyles';
 import {
   beneficiaryValidationSchema,
   checkBeneficiaryBusinessRules,
   toBeneficiaryFormData,
 } from './beneficiaryValidation';
 import type { BeneficiaryFormData, BeneficiaryFormValues } from './beneficiaryValidation';
+import { Modal } from './Modal';
 
 interface BeneficiaryFormDialogProps {
   open: boolean;
@@ -68,6 +47,11 @@ function toFormValues(b: Beneficiary | null): BeneficiaryFormValues {
   };
 }
 
+/** Greys out an input that can't be changed (account number and IFSC when editing). */
+const lockedInput = '[&_input:read-only]:bg-slate-100 [&_input:read-only]:text-slate-600';
+
+const sectionHeading = 'mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase';
+
 export function BeneficiaryFormDialog({
   open,
   beneficiary,
@@ -77,6 +61,7 @@ export function BeneficiaryFormDialog({
   onSubmit,
 }: BeneficiaryFormDialogProps) {
   const isEdit = beneficiary !== null;
+  const relationshipId = useId();
 
   const formik = useFormik<BeneficiaryFormValues>({
     initialValues: toFormValues(beneficiary),
@@ -120,198 +105,148 @@ export function BeneficiaryFormDialog({
   };
 
   const serverError = formik.status as string | undefined;
-
-  /** Puts an icon at the start of a text field. */
-  const withIcon = (icon: ReactNode) => ({
-    startAdornment: (
-      <InputAdornment position="start" sx={{ color: 'text.secondary' }}>
-        {icon}
-      </InputAdornment>
-    ),
-  });
-
-  /** Greyed-out look for fields that can't be changed when editing. */
-  const lockedSx = isEdit ? { bgcolor: 'action.hover' } : undefined;
+  const relationshipError = errorFor('relationship');
 
   return (
-    <Dialog
+    <Modal
       open={open}
       onClose={handleClose}
-      fullWidth
-      maxWidth="sm"
-      slotProps={{ paper: { sx: { borderRadius: 3 } } }}
+      busy={formik.isSubmitting}
+      title={isEdit ? 'Edit beneficiary' : 'Add beneficiary'}
+      description={
+        isEdit
+          ? 'Update the name, bank name or relationship.'
+          : 'Enter the details exactly as they appear on the bank account.'
+      }
+      icon={
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+          {isEdit ? <PencilIcon className="size-5" /> : <UserPlusIcon className="size-5" />}
+        </span>
+      }
     >
       <form onSubmit={formik.handleSubmit} noValidate>
-        <DialogTitle sx={{ pb: 1 }}>
-          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-            <Avatar
-              sx={(theme) => ({
-                bgcolor: alpha(theme.palette.primary.main, 0.1),
-                color: 'primary.main',
-              })}
-            >
-              {isEdit ? <EditOutlinedIcon /> : <PersonAddAlt1Icon />}
-            </Avatar>
-            <Box sx={{ flex: 1 }}>
-              <Typography variant="h6" component="span" sx={{ fontWeight: 600, display: 'block' }}>
-                {isEdit ? 'Edit beneficiary' : 'Add beneficiary'}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {isEdit
-                  ? 'Update the name, bank name or relationship.'
-                  : 'Enter the details exactly as they appear on the bank account.'}
-              </Typography>
-            </Box>
-            <IconButton aria-label="Close" onClick={handleClose} disabled={formik.isSubmitting}>
-              <CloseIcon />
-            </IconButton>
-          </Stack>
-        </DialogTitle>
+        <div className="space-y-6 px-5 py-5">
+          {serverError && <Alert severity="error">{serverError}</Alert>}
 
-        <DialogContent>
-          {serverError && (
-            <Alert severity="error" sx={{ mt: 1, borderRadius: 2 }}>
-              {serverError}
-            </Alert>
-          )}
-
-          <Typography variant="overline" color="text.secondary" sx={{ display: 'block', mt: 2, mb: 1.5 }}>
-            Beneficiary details
-          </Typography>
-          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '3fr 2fr' } }}>
-            <TextField
-              label="Beneficiary name"
-              required
-              autoFocus
-              {...formik.getFieldProps('name')}
-              error={!!errorFor('name')}
-              helperText={errorFor('name') ?? 'As per bank records'}
-              slotProps={{
-                htmlInput: { maxLength: 50 },
-                input: withIcon(<BadgeOutlinedIcon fontSize="small" />),
-              }}
-            />
-            <TextField
-              select
-              label="Relationship"
-              required
-              name="relationship"
-              value={formik.values.relationship}
-              onChange={formik.handleChange}
-              error={!!errorFor('relationship')}
-              helperText={errorFor('relationship')}
-            >
-              {BENEFICIARY_RELATIONSHIPS.map((r) => (
-                <MenuItem key={r} value={r}>
-                  <Box
-                    component="span"
-                    sx={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      mr: 1.5,
-                      display: 'inline-block',
-                      bgcolor: `${RELATIONSHIP_COLOR[r]}.main`,
-                    }}
-                  />
-                  {r}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Box>
-
-          <Divider sx={{ my: 3 }} />
-
-          <Typography variant="overline" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
-            Bank account
-          </Typography>
-          {isEdit && (
-            <Alert severity="info" variant="outlined" sx={{ mb: 2, borderRadius: 2 }}>
-              Account number and IFSC code cannot be changed. To pay a different account, add a
-              new beneficiary.
-            </Alert>
-          )}
-          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
-            <TextField
-              label="Account number"
-              required
-              {...formik.getFieldProps('accountNumber')}
-              error={!!errorFor('accountNumber')}
-              helperText={errorFor('accountNumber') ?? '9 to 18 digits'}
-              sx={{ gridColumn: isEdit ? '1 / -1' : undefined }}
-              slotProps={{
-                htmlInput: {
-                  maxLength: 18,
-                  inputMode: 'numeric',
-                  autoComplete: 'off',
-                  readOnly: isEdit,
-                },
-                input: { ...withIcon(<PinOutlinedIcon fontSize="small" />), sx: lockedSx },
-              }}
-            />
-            {!isEdit && (
+          <section>
+            <h3 className={sectionHeading}>Beneficiary details</h3>
+            <div className="grid gap-4 sm:grid-cols-[3fr_2fr]">
               <TextField
-                label="Confirm account number"
-                required
-                {...formik.getFieldProps('confirmAccountNumber')}
-                error={!!errorFor('confirmAccountNumber')}
-                helperText={errorFor('confirmAccountNumber') ?? 'Re-type; pasting is disabled'}
-                onPaste={(e) => e.preventDefault()}
-                slotProps={{
-                  htmlInput: { maxLength: 18, inputMode: 'numeric', autoComplete: 'off' },
-                  input: withIcon(<PinOutlinedIcon fontSize="small" />),
-                }}
+                label="Beneficiary name"
+                placeholder="As per bank records"
+                autoFocus
+                maxLength={50}
+                {...formik.getFieldProps('name')}
+                error={errorFor('name')}
+              />
+
+              <div>
+                <label htmlFor={relationshipId} className="mb-1 block text-sm font-medium text-slate-700">
+                  Relationship
+                </label>
+                <select
+                  id={relationshipId}
+                  name="relationship"
+                  value={formik.values.relationship}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  aria-invalid={!!relationshipError}
+                  aria-describedby={relationshipError ? `${relationshipId}-error` : undefined}
+                  className={`${inputStyles} ${relationshipError ? 'border-red-500' : ''}`}
+                >
+                  <option value="">Select…</option>
+                  {BENEFICIARY_RELATIONSHIPS.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+                {relationshipError && (
+                  <p id={`${relationshipId}-error`} className="mt-1 text-xs text-red-600">
+                    {relationshipError}
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section className="border-t border-slate-200 pt-5">
+            <h3 className={sectionHeading}>Bank account</h3>
+            {isEdit && (
+              <div className="mb-4">
+                <Alert severity="info">
+                  Account number and IFSC code cannot be changed. To pay a different account, add a
+                  new beneficiary.
+                </Alert>
+              </div>
+            )}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField
+                label="Account number"
+                placeholder="9 to 18 digits"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={18}
+                readOnly={isEdit}
+                className={`${lockedInput} ${isEdit ? 'sm:col-span-2' : ''}`}
+                {...formik.getFieldProps('accountNumber')}
+                error={errorFor('accountNumber')}
+              />
+              {!isEdit && (
+                <TextField
+                  label="Confirm account number"
+                  placeholder="Re-type (pasting is disabled)"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={18}
+                  onPaste={(e) => e.preventDefault()}
+                  {...formik.getFieldProps('confirmAccountNumber')}
+                  error={errorFor('confirmAccountNumber')}
+                />
+              )}
+              <TextField
+                label="IFSC code"
+                placeholder="e.g. SBIN0001234"
+                autoComplete="off"
+                maxLength={11}
+                readOnly={isEdit}
+                className={`${lockedInput} [&_input]:font-mono`}
+                {...formik.getFieldProps('ifscCode')}
+                // Show IFSC in capitals as the user types.
+                onChange={(e) => formik.setFieldValue('ifscCode', e.target.value.toUpperCase())}
+                error={errorFor('ifscCode')}
+              />
+              <TextField
+                label="Bank name"
+                placeholder="e.g. State Bank of India"
+                maxLength={100}
+                {...formik.getFieldProps('bankName')}
+                error={errorFor('bankName')}
+              />
+            </div>
+          </section>
+        </div>
+
+        <div className="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4">
+          <button
+            type="button"
+            className={buttonStyles.outline}
+            onClick={handleClose}
+            disabled={formik.isSubmitting}
+          >
+            Cancel
+          </button>
+          <button type="submit" className={buttonStyles.primary} disabled={formik.isSubmitting}>
+            {formik.isSubmitting && (
+              <span
+                aria-hidden="true"
+                className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
               />
             )}
-            <TextField
-              label="IFSC code"
-              required
-              {...formik.getFieldProps('ifscCode')}
-              // Show IFSC in capitals as the user types.
-              onChange={(e) => formik.setFieldValue('ifscCode', e.target.value.toUpperCase())}
-              error={!!errorFor('ifscCode')}
-              helperText={errorFor('ifscCode') ?? '11 characters, e.g. SBIN0001234'}
-              slotProps={{
-                htmlInput: {
-                  maxLength: 11,
-                  autoComplete: 'off',
-                  readOnly: isEdit,
-                  style: { fontFamily: 'monospace', letterSpacing: 1 },
-                },
-                input: { ...withIcon(<TagOutlinedIcon fontSize="small" />), sx: lockedSx },
-              }}
-            />
-            <TextField
-              label="Bank name"
-              required
-              {...formik.getFieldProps('bankName')}
-              error={!!errorFor('bankName')}
-              helperText={errorFor('bankName')}
-              slotProps={{
-                htmlInput: { maxLength: 100 },
-                input: withIcon(<AccountBalanceOutlinedIcon fontSize="small" />),
-              }}
-            />
-          </Box>
-        </DialogContent>
-
-        <DialogActions sx={{ px: 3, pb: 3, pt: 1, gap: 1 }}>
-          <Button variant="outlined" onClick={handleClose} disabled={formik.isSubmitting}>
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={formik.isSubmitting}
-            sx={{ px: 3, boxShadow: 'none' }}
-            startIcon={
-              formik.isSubmitting ? <CircularProgress size={16} color="inherit" /> : undefined
-            }
-          >
             {isEdit ? 'Save changes' : 'Add beneficiary'}
-          </Button>
-        </DialogActions>
+          </button>
+        </div>
       </form>
-    </Dialog>
+    </Modal>
   );
 }

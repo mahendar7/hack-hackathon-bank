@@ -1,14 +1,15 @@
 import type { BeneficiaryRelationship } from '../../types/index';
 
-type PaletteKey = 'primary' | 'secondary' | 'info' | 'warning' | 'success';
-
-/** Colour used for a relationship's chip and avatar. */
-export const RELATIONSHIP_COLOR: Record<BeneficiaryRelationship, PaletteKey> = {
-  Family: 'secondary',
-  Friend: 'primary',
-  Colleague: 'info',
-  Business: 'warning',
-  Other: 'success',
+/**
+ * Tailwind classes for each relationship's badge and avatar (same pill style as the
+ * account StatusBadge). Full class names are written out so Tailwind can find them.
+ */
+export const RELATIONSHIP_COLOR: Record<BeneficiaryRelationship, { badge: string; avatar: string }> = {
+  Family: { badge: 'bg-rose-100 text-rose-800', avatar: 'bg-rose-100 text-rose-700' },
+  Friend: { badge: 'bg-brand-50 text-brand-700', avatar: 'bg-brand-50 text-brand-700' },
+  Colleague: { badge: 'bg-sky-100 text-sky-800', avatar: 'bg-sky-100 text-sky-700' },
+  Business: { badge: 'bg-amber-100 text-amber-800', avatar: 'bg-amber-100 text-amber-700' },
+  Other: { badge: 'bg-slate-200 text-slate-700', avatar: 'bg-slate-200 text-slate-700' },
 };
 
 /** "Amit Kumar Patel" -> "AP" */
