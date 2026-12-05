@@ -30,7 +30,7 @@ describe('RecentTransactions', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (fundTransferApi.useGetRecentTransactionsQuery as any).mockReturnValue({
+    (fundTransferApi.useGetRecentTransactionsQuery as ReturnType<typeof vi.fn>).mockReturnValue({
       data: mockTransactions,
       isLoading: false,
       error: null,
@@ -58,7 +58,7 @@ describe('RecentTransactions', () => {
   });
 
   it('should show loading state', () => {
-    (fundTransferApi.useGetRecentTransactionsQuery as any).mockReturnValue({
+    (fundTransferApi.useGetRecentTransactionsQuery as ReturnType<typeof vi.fn>).mockReturnValue({
       data: [],
       isLoading: true,
       error: null,
@@ -70,7 +70,7 @@ describe('RecentTransactions', () => {
   });
 
   it('should show error state', () => {
-    (fundTransferApi.useGetRecentTransactionsQuery as any).mockReturnValue({
+    (fundTransferApi.useGetRecentTransactionsQuery as ReturnType<typeof vi.fn>).mockReturnValue({
       data: [],
       isLoading: false,
       error: { status: 'FETCH_ERROR' },
@@ -82,7 +82,7 @@ describe('RecentTransactions', () => {
   });
 
   it('should show empty state', () => {
-    (fundTransferApi.useGetRecentTransactionsQuery as any).mockReturnValue({
+    (fundTransferApi.useGetRecentTransactionsQuery as ReturnType<typeof vi.fn>).mockReturnValue({
       data: [],
       isLoading: false,
       error: null,
