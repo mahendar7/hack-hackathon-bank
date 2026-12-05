@@ -22,5 +22,7 @@ export default defineConfig({
     // Requests in tests need an absolute address; no server is contacted.
     env: { VITE_API_URL: "http://localhost/api" },
     setupFiles: "./src/setupTests.ts",
+    // Node's fetch needs an absolute URL; the browser resolves "/api" against the page.
+    env: { VITE_API_URL: "http://localhost/api" },
   },
 });
