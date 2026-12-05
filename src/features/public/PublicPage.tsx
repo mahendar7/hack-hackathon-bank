@@ -19,7 +19,6 @@ import {
 } from '@mui/material';
 import {
   AccountBalance as BankIcon,
-  Savings as SavingsIcon,
   BusinessCenter as CurrentIcon,
   SwapHoriz as TransferIcon,
   CreditCard as CardIcon,
@@ -45,7 +44,18 @@ const BRAND = {
 
 const SEGMENTS = ['Personal', 'NRI', 'Corporate', 'MSME'];
 
-const PRODUCT_TABS = {
+const PRODUCT_TABS: Record<
+  number,
+  {
+    label: string;
+    items: Array<{
+      badge: string;
+      title: string;
+      subtitle: string;
+      highlights: string[];
+    }>;
+  }
+> = {
   0: {
     label: 'Accounts',
     items: [
@@ -53,19 +63,33 @@ const PRODUCT_TABS = {
         badge: 'Popular',
         title: 'HCL Bank Savings Account',
         subtitle: 'Everyday banking with real-time ₹ balance & instant statements',
-        highlights: ['Zero-hassle balance view', 'Last 10 transactions tracker', 'Digital passbook'],
+        highlights: [
+          'Zero-hassle balance view',
+          'Last 10 transactions tracker',
+          'Digital passbook',
+        ],
       },
       {
         badge: 'Business',
         title: 'HCL Bank Current Account',
-        subtitle: 'Built for smooth cash flow, recurring payables & business activity',
-        highlights: ['High transaction readiness', 'Clear CR / DR ledger', 'Dedicated account view'],
+        subtitle:
+          'Built for smooth cash flow, recurring payables & business activity',
+        highlights: [
+          'High transaction readiness',
+          'Clear CR / DR ledger',
+          'Dedicated account view',
+        ],
       },
       {
         badge: 'Family & Youth',
         title: 'HCL Bank Salary & Family Accounts',
-        subtitle: 'Streamlined account management for individuals and dependents',
-        highlights: ['Quick beneficiary setup', 'Instant alerts', '24/7 digital access'],
+        subtitle:
+          'Streamlined account management for individuals and dependents',
+        highlights: [
+          'Quick beneficiary setup',
+          'Instant alerts',
+          '24/7 digital access',
+        ],
       },
     ],
   },
@@ -75,20 +99,35 @@ const PRODUCT_TABS = {
       {
         badge: '2FA Protected',
         title: 'OTP-Verified Fund Transfers',
-        subtitle: 'Confirm every transfer with third-party OTP verification before settlement',
-        highlights: ['Email & OTP validation', 'Instant balance update', 'Custom remarks support'],
+        subtitle:
+          'Confirm every transfer with third-party OTP verification before settlement',
+        highlights: [
+          'Email & OTP validation',
+          'Instant balance update',
+          'Custom remarks support',
+        ],
       },
       {
         badge: 'Quick Pay',
         title: 'Beneficiary Directory',
-        subtitle: 'Save and manage trusted recipients with account numbers & remarks',
-        highlights: ['One-click transfer launch', 'Clear recipient details', 'Error-checked validation'],
+        subtitle:
+          'Save and manage trusted recipients with account numbers & remarks',
+        highlights: [
+          'One-click transfer launch',
+          'Clear recipient details',
+          'Error-checked validation',
+        ],
       },
       {
         badge: 'Receipts',
         title: 'Instant Transfer Confirmation',
-        subtitle: 'View transaction date, DR status, remarks, and updated available balance',
-        highlights: ['Immediate confirmation', 'Accurate ledger sync', 'Clear failure alerts'],
+        subtitle:
+          'View transaction date, DR status, remarks, and updated available balance',
+        highlights: [
+          'Immediate confirmation',
+          'Accurate ledger sync',
+          'Clear failure alerts',
+        ],
       },
     ],
   },
@@ -98,20 +137,35 @@ const PRODUCT_TABS = {
       {
         badge: 'Everyday',
         title: 'Debit & Digital Cards',
-        subtitle: 'Convenient everyday spending linked smoothly to your bank account',
-        highlights: ['Instant card controls', 'Secure online payments', 'Reward offers'],
+        subtitle:
+          'Convenient everyday spending linked smoothly to your bank account',
+        highlights: [
+          'Instant card controls',
+          'Secure online payments',
+          'Reward offers',
+        ],
       },
       {
         badge: 'Grow Savings',
         title: 'Fixed & Recurring Deposits',
-        subtitle: 'Structured deposit options to build disciplined savings over time',
-        highlights: ['Predictable planning', 'Transparent terms', 'Easy portfolio view'],
+        subtitle:
+          'Structured deposit options to build disciplined savings over time',
+        highlights: [
+          'Predictable planning',
+          'Transparent terms',
+          'Easy portfolio view',
+        ],
       },
       {
         badge: 'Smart Offers',
         title: 'Partner & Lifestyle Privileges',
-        subtitle: 'Curated offers across travel, electronics, and daily essentials',
-        highlights: ['Seasonal deals', 'Member privileges', 'Simple redemption'],
+        subtitle:
+          'Curated offers across travel, electronics, and daily essentials',
+        highlights: [
+          'Seasonal deals',
+          'Member privileges',
+          'Simple redemption',
+        ],
       },
     ],
   },
@@ -133,7 +187,6 @@ export function PublicPage() {
         flexDirection: 'column',
       }}
     >
-      {/* Top Segment Strip — similar to HDFC Bank segment switcher */}
       <Box
         sx={{
           bgcolor: BRAND.navyDark,
@@ -163,7 +216,9 @@ export function PublicPage() {
                     fontWeight: segmentIndex === idx ? 700 : 500,
                     color: segmentIndex === idx ? '#FFFFFF' : '#CBD5E1',
                     bgcolor:
-                      segmentIndex === idx ? 'rgba(255,255,255,0.14)' : 'transparent',
+                      segmentIndex === idx
+                        ? 'rgba(255,255,255,0.14)'
+                        : 'transparent',
                     borderRadius: 1,
                     textTransform: 'none',
                     '&:hover': {
@@ -178,13 +233,15 @@ export function PublicPage() {
             </Stack>
 
             <Typography variant="caption" sx={{ color: '#94A3B8' }}>
-              You are viewing: <strong style={{ color: '#FFFFFF' }}>HCL Bank {SEGMENTS[segmentIndex]}</strong>
+              You are viewing:{' '}
+              <strong style={{ color: '#FFFFFF' }}>
+                HCL Bank {SEGMENTS[segmentIndex]}
+              </strong>
             </Typography>
           </Stack>
         </Container>
       </Box>
 
-      {/* Main Sticky Navy Header */}
       <AppBar
         position="sticky"
         elevation={0}
@@ -194,7 +251,10 @@ export function PublicPage() {
         }}
       >
         <Container maxWidth="lg">
-          <Toolbar disableGutters sx={{ justifyContent: 'space-between', minHeight: 66 }}>
+          <Toolbar
+            disableGutters
+            sx={{ justifyContent: 'space-between', minHeight: 66 }}
+          >
             <Box
               onClick={() => navigate('/')}
               sx={{
@@ -219,60 +279,44 @@ export function PublicPage() {
                 </Typography>
                 <Typography
                   variant="caption"
-                  sx={{ color: '#BFDBFE', fontSize: '0.7rem', letterSpacing: '0.02em' }}
+                  sx={{
+                    color: '#BFDBFE',
+                    fontSize: '0.7rem',
+                    letterSpacing: '0.02em',
+                  }}
                 >
                   Simple. Secure. Banking.
                 </Typography>
               </Box>
             </Box>
 
-            <Stack direction="row" spacing={1.5}>
-              <Button
-                variant="outlined"
-                onClick={() => navigate('/login')}
-                sx={{
-                  color: '#FFFFFF',
-                  borderColor: 'rgba(255,255,255,0.5)',
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  borderRadius: 1.5,
-                  px: 2.5,
-                  '&:hover': {
-                    borderColor: '#FFFFFF',
-                    bgcolor: 'rgba(255,255,255,0.08)',
-                  },
-                }}
-              >
-                Login
-              </Button>
-              <Button
-                variant="contained"
-                onClick={() => navigate('/register')}
-                sx={{
-                  bgcolor: '#FFFFFF',
-                  color: BRAND.navy,
-                  textTransform: 'none',
-                  fontWeight: 700,
-                  borderRadius: 1.5,
-                  px: 2.5,
+            <Button
+              variant="contained"
+              onClick={() => navigate('/login')}
+              sx={{
+                bgcolor: '#FFFFFF',
+                color: BRAND.navy,
+                textTransform: 'none',
+                fontWeight: 700,
+                borderRadius: 1.5,
+                px: 2.75,
+                boxShadow: 'none',
+                '&:hover': {
+                  bgcolor: '#E2E8F0',
                   boxShadow: 'none',
-                  '&:hover': {
-                    bgcolor: '#E2E8F0',
-                    boxShadow: 'none',
-                  },
-                }}
-              >
-                Register
-              </Button>
-            </Stack>
+                },
+              }}
+            >
+              Login
+            </Button>
           </Toolbar>
         </Container>
       </AppBar>
 
-      {/* Hero Banner & Quick Access Card */}
       <Box
         sx={{
-          background: 'linear-gradient(135deg, #0B3B75 0%, #15549E 65%, #1D4ED8 100%)',
+          background:
+            'linear-gradient(135deg, #0B3B75 0%, #15549E 65%, #1D4ED8 100%)',
           color: '#FFFFFF',
           py: { xs: 5, md: 7 },
         }}
@@ -311,55 +355,32 @@ export function PublicPage() {
                   mb: 3.5,
                 }}
               >
-                View your Savings and Current account summaries, inspect recent CR/DR
-                transactions, manage beneficiaries, and complete OTP-verified fund
-                transfers in one unified experience.
+                View your Savings and Current account summaries, inspect recent
+                CR/DR transactions, manage beneficiaries, and complete
+                OTP-verified fund transfers in one unified experience.
               </Typography>
 
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                <Button
-                  variant="contained"
-                  size="large"
-                  endIcon={<ArrowForwardIcon />}
-                  onClick={() => navigate('/login')}
-                  sx={{
-                    bgcolor: '#FFFFFF',
-                    color: BRAND.navy,
-                    textTransform: 'none',
-                    fontWeight: 700,
-                    px: 3.5,
-                    py: 1.25,
-                    borderRadius: 1.5,
-                    boxShadow: 'none',
-                    '&:hover': { bgcolor: '#EFF6FF', boxShadow: 'none' },
-                  }}
-                >
-                  Customer Login
-                </Button>
-                <Button
-                  variant="outlined"
-                  size="large"
-                  onClick={() => navigate('/register')}
-                  sx={{
-                    color: '#FFFFFF',
-                    borderColor: 'rgba(255,255,255,0.6)',
-                    textTransform: 'none',
-                    fontWeight: 600,
-                    px: 3.5,
-                    py: 1.25,
-                    borderRadius: 1.5,
-                    '&:hover': {
-                      borderColor: '#FFFFFF',
-                      bgcolor: 'rgba(255,255,255,0.1)',
-                    },
-                  }}
-                >
-                  New Customer Register
-                </Button>
-              </Stack>
+              <Button
+                variant="contained"
+                size="large"
+                endIcon={<ArrowForwardIcon />}
+                onClick={() => navigate('/login')}
+                sx={{
+                  bgcolor: '#FFFFFF',
+                  color: BRAND.navy,
+                  textTransform: 'none',
+                  fontWeight: 700,
+                  px: 3.5,
+                  py: 1.25,
+                  borderRadius: 1.5,
+                  boxShadow: 'none',
+                  '&:hover': { bgcolor: '#EFF6FF', boxShadow: 'none' },
+                }}
+              >
+                Customer Login
+              </Button>
             </Grid>
 
-            {/* Right Quick-Action Banking Card */}
             <Grid item xs={12} md={5}>
               <Paper
                 elevation={0}
@@ -378,8 +399,12 @@ export function PublicPage() {
                 >
                   Quick Banking Access
                 </Typography>
-                <Typography variant="body2" sx={{ color: BRAND.textSecondary, mb: 2.5 }}>
-                  Sign in with your Customer ID & Password to access your accounts.
+                <Typography
+                  variant="body2"
+                  sx={{ color: BRAND.textSecondary, mb: 2.5 }}
+                >
+                  Sign in with your Customer ID &amp; Password to access your
+                  accounts.
                 </Typography>
 
                 <Stack spacing={1.5}>
@@ -420,7 +445,10 @@ export function PublicPage() {
                         >
                           {row.label}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: BRAND.textSecondary }}>
+                        <Typography
+                          variant="caption"
+                          sx={{ color: BRAND.textSecondary }}
+                        >
                           {row.desc}
                         </Typography>
                       </Box>
@@ -451,7 +479,6 @@ export function PublicPage() {
         </Container>
       </Box>
 
-      {/* Security & Customer Advisory Strip (HDFC-style safety banner) */}
       <Container maxWidth="lg" sx={{ mt: 3 }}>
         <Alert
           severity="info"
@@ -463,13 +490,12 @@ export function PublicPage() {
             color: BRAND.textPrimary,
           }}
         >
-          <strong>Stay Safe with HCL Bank:</strong> Never share your Password or OTP
-          with anyone. Always verify your transaction details and confirm OTP before
-          completing any fund transfer.
+          <strong>Stay Safe with HCL Bank:</strong> Never share your Password or
+          OTP with anyone. Always verify your transaction details and confirm OTP
+          before completing any fund transfer.
         </Alert>
       </Container>
 
-      {/* Discover Products Section */}
       <Container maxWidth="lg" sx={{ py: 5, flexGrow: 1 }}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
@@ -486,7 +512,8 @@ export function PublicPage() {
               Discover HCL Bank Products
             </Typography>
             <Typography variant="body2" sx={{ color: BRAND.textSecondary }}>
-              Explore core accounts, transfer capabilities, and everyday banking tools
+              Explore core accounts, transfer capabilities, and everyday banking
+              tools
             </Typography>
           </Box>
 
@@ -564,7 +591,7 @@ export function PublicPage() {
                         variant="caption"
                         sx={{ color: BRAND.textPrimary, fontWeight: 500 }}
                       >
-                        • {point}
+                        - {point}
                       </Typography>
                     ))}
                   </Stack>
@@ -590,7 +617,6 @@ export function PublicPage() {
           ))}
         </Grid>
 
-        {/* About HCL Bank & Privacy Policy */}
         <Grid container spacing={3}>
           <Grid item xs={12} md={6}>
             <Card
@@ -603,7 +629,12 @@ export function PublicPage() {
               }}
             >
               <CardContent sx={{ p: 3.5 }}>
-                <Stack direction="row" alignItems="center" spacing={1.2} sx={{ mb: 1.5 }}>
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  spacing={1.2}
+                  sx={{ mb: 1.5 }}
+                >
                   <CurrentIcon sx={{ color: BRAND.navy }} />
                   <Typography
                     variant="h6"
@@ -617,9 +648,10 @@ export function PublicPage() {
                   sx={{ color: BRAND.textSecondary, lineHeight: 1.7 }}
                 >
                   HCL Bank is committed to delivering dependable, transparent, and
-                  customer-first digital banking. Customers can seamlessly check account
-                  summaries, review detailed transaction histories, maintain beneficiary
-                  lists, and execute OTP-verified fund transfers with confidence.
+                  customer-first digital banking. Customers can seamlessly check
+                  account summaries, review detailed transaction histories,
+                  maintain beneficiary lists, and execute OTP-verified fund
+                  transfers with confidence.
                 </Typography>
               </CardContent>
             </Card>
@@ -636,22 +668,28 @@ export function PublicPage() {
               }}
             >
               <CardContent sx={{ p: 3.5 }}>
-                <Stack direction="row" alignItems="center" spacing={1.2} sx={{ mb: 1.5 }}>
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  spacing={1.2}
+                  sx={{ mb: 1.5 }}
+                >
                   <PrivacyIcon sx={{ color: '#16A34A' }} />
                   <Typography
                     variant="h6"
                     sx={{ fontWeight: 700, color: BRAND.textPrimary }}
                   >
-                    Privacy & Data Protection
+                    Privacy &amp; Data Protection
                   </Typography>
                 </Stack>
                 <Typography
                   variant="body2"
                   sx={{ color: BRAND.textSecondary, lineHeight: 1.7, mb: 1.5 }}
                 >
-                  We safeguard customer identity, account numbers, transaction logs, and
-                  beneficiary records under strict security controls. Fund transfers are
-                  processed only after OTP validation matches the active transaction.
+                  We safeguard customer identity, account numbers, transaction
+                  logs, and beneficiary records under strict security controls.
+                  Fund transfers are processed only after OTP validation matches
+                  the active transaction.
                 </Typography>
                 <Stack direction="row" alignItems="center" spacing={0.8}>
                   <LockIcon sx={{ fontSize: 16, color: '#16A34A' }} />
@@ -659,7 +697,7 @@ export function PublicPage() {
                     variant="caption"
                     sx={{ color: '#15803D', fontWeight: 600 }}
                   >
-                    Encrypted sessions & OTP-backed transaction confirmation
+                    Encrypted sessions &amp; OTP-backed transaction confirmation
                   </Typography>
                 </Stack>
               </CardContent>
@@ -668,25 +706,35 @@ export function PublicPage() {
         </Grid>
       </Container>
 
-      {/* Portal-Style Footer */}
       <Divider sx={{ borderColor: BRAND.border }} />
       <Box sx={{ bgcolor: '#FFFFFF', pt: 4.5, pb: 3 }}>
         <Container maxWidth="lg">
           <Grid container spacing={4} sx={{ mb: 3.5 }}>
             <Grid item xs={12} md={4}>
-              <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
+              <Stack
+                direction="row"
+                alignItems="center"
+                spacing={1}
+                sx={{ mb: 1.5 }}
+              >
                 <BankIcon sx={{ fontSize: 24, color: BRAND.navy }} />
-                <Typography variant="subtitle1" sx={{ fontWeight: 800, color: BRAND.navy }}>
+                <Typography
+                  variant="subtitle1"
+                  sx={{ fontWeight: 800, color: BRAND.navy }}
+                >
                   HCL Bank
                 </Typography>
               </Stack>
-              <Typography variant="body2" sx={{ color: BRAND.textSecondary, lineHeight: 1.65 }}>
+              <Typography
+                variant="body2"
+                sx={{ color: BRAND.textSecondary, lineHeight: 1.65 }}
+              >
                 Simple. Secure. Banking. Designed for clear account visibility,
                 beneficiary management, and OTP-protected transfers.
               </Typography>
             </Grid>
 
-            <Grid item xs={6} sm={4} md={2.6}>
+            <Grid item xs={6} sm={4} md={3}>
               <Typography
                 variant="subtitle2"
                 sx={{ fontWeight: 700, color: BRAND.textPrimary, mb: 1.5 }}
@@ -694,26 +742,29 @@ export function PublicPage() {
                 Banking Services
               </Typography>
               <Stack spacing={1}>
-                {['Savings Account', 'Current Account', 'Fund Transfer', 'Beneficiaries'].map(
-                  (link) => (
-                    <Typography
-                      key={link}
-                      variant="body2"
-                      onClick={() => navigate('/login')}
-                      sx={{
-                        color: BRAND.textSecondary,
-                        cursor: 'pointer',
-                        '&:hover': { color: BRAND.navy },
-                      }}
-                    >
-                      {link}
-                    </Typography>
-                  )
-                )}
+                {[
+                  'Savings Account',
+                  'Current Account',
+                  'Fund Transfer',
+                  'Beneficiaries',
+                ].map((link) => (
+                  <Typography
+                    key={link}
+                    variant="body2"
+                    onClick={() => navigate('/login')}
+                    sx={{
+                      color: BRAND.textSecondary,
+                      cursor: 'pointer',
+                      '&:hover': { color: BRAND.navy },
+                    }}
+                  >
+                    {link}
+                  </Typography>
+                ))}
               </Stack>
             </Grid>
 
-            <Grid item xs={6} sm={4} md={2.6}>
+            <Grid item xs={6} sm={4} md={2}>
               <Typography
                 variant="subtitle2"
                 sx={{ fontWeight: 700, color: BRAND.textPrimary, mb: 1.5 }}
@@ -733,39 +784,33 @@ export function PublicPage() {
                 >
                   Login
                 </Typography>
-                <Typography
-                  variant="body2"
-                  onClick={() => navigate('/register')}
-                  sx={{
-                    color: BRAND.navy,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    '&:hover': { textDecoration: 'underline' },
-                  }}
-                >
-                  Register
-                </Typography>
               </Stack>
             </Grid>
 
-            <Grid item xs={12} sm={4} md={2.8}>
+            <Grid item xs={12} sm={4} md={3}>
               <Typography
                 variant="subtitle2"
                 sx={{ fontWeight: 700, color: BRAND.textPrimary, mb: 1.5 }}
               >
-                Security & Support
+                Security &amp; Support
               </Typography>
               <Stack spacing={1}>
                 <Stack direction="row" alignItems="center" spacing={0.8}>
                   <SupportIcon sx={{ fontSize: 16, color: BRAND.navy }} />
-                  <Typography variant="body2" sx={{ color: BRAND.textSecondary }}>
+                  <Typography
+                    variant="body2"
+                    sx={{ color: BRAND.textSecondary }}
+                  >
                     24x7 Customer Desk
                   </Typography>
                 </Stack>
                 <Stack direction="row" alignItems="center" spacing={0.8}>
                   <CardIcon sx={{ fontSize: 16, color: BRAND.navy }} />
-                  <Typography variant="body2" sx={{ color: BRAND.textSecondary }}>
-                    OTP & Fraud Advisory
+                  <Typography
+                    variant="body2"
+                    sx={{ color: BRAND.textSecondary }}
+                  >
+                    OTP &amp; Fraud Advisory
                   </Typography>
                 </Stack>
               </Stack>

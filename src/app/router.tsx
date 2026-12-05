@@ -4,7 +4,6 @@ import { ProtectedRoute } from "../components/ProtectedRoute";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { NotFoundPage } from "../components/NotFoundPage";
 import { LoginPage } from "../features/auth/LoginPage";
-import { RegisterPage } from "../features/auth/RegisterPage";
 import { DashboardPage } from "../features/accounts/DashboardPage";
 import { AccountDetailsPage } from "../features/accounts/AccountDetailsPage";
 import { BeneficiariesPage } from "../features/beneficiaries/BeneficiariesPage";
@@ -22,6 +21,18 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: "/dashboard",
+    element: (
+      <ErrorBoundary>
+        <Layout>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
+            <DashboardPage />
+          </ProtectedRoute>
+        </Layout>
+      </ErrorBoundary>
+    ),
+  },
+  {
     path: "/app",
     element: (
       <ErrorBoundary>
@@ -32,7 +43,7 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: (
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
             <DashboardPage />
           </ProtectedRoute>
         ),
@@ -40,7 +51,7 @@ export const router = createBrowserRouter([
       {
         path: "dashboard",
         element: (
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
             <DashboardPage />
           </ProtectedRoute>
         ),
@@ -48,7 +59,7 @@ export const router = createBrowserRouter([
       {
         path: "accounts/:id",
         element: (
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
             <AccountDetailsPage />
           </ProtectedRoute>
         ),
@@ -56,7 +67,7 @@ export const router = createBrowserRouter([
       {
         path: "beneficiaries",
         element: (
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
             <BeneficiariesPage />
           </ProtectedRoute>
         ),
@@ -64,7 +75,7 @@ export const router = createBrowserRouter([
       {
         path: "transfer",
         element: (
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
             <FundTransferPage />
           </ProtectedRoute>
         ),
@@ -72,7 +83,7 @@ export const router = createBrowserRouter([
       {
         path: "profile",
         element: (
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["customer", "admin"]}>
             <ProfilePage />
           </ProtectedRoute>
         ),
@@ -84,14 +95,6 @@ export const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <LoginPage />
-      </ErrorBoundary>
-    ),
-  },
-  {
-    path: "/register",
-    element: (
-      <ErrorBoundary>
-        <RegisterPage />
       </ErrorBoundary>
     ),
   },

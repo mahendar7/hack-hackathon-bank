@@ -14,7 +14,6 @@ import {
   Card,
   CardContent,
   Alert,
-  Link,
   InputAdornment,
   IconButton,
   Stack,
@@ -28,7 +27,7 @@ import {
   VisibilityOff,
 } from '@mui/icons-material';
 import { loginWithJsonServer } from './../../services/authApi';
-import { clearJwtSession } from './../../services/jwtSession';
+import { clearCachedUser } from './../../services/jwtSession';
 
 const BRAND = {
   navy: '#0B3B75',
@@ -68,7 +67,7 @@ export function LoginPage() {
 
   useEffect(() => {
     if (isExpired) {
-      clearJwtSession();
+      clearCachedUser();
     }
   }, [isExpired]);
 
@@ -89,18 +88,12 @@ export function LoginPage() {
   const onSubmit: SubmitHandler<LoginFormInputs> = async (data) => {
     try {
       setError(null);
-      const { user, token } = await loginWithJsonServer(
-        data.customerId,
-        data.password
-      );
+      const { user } = await loginWithJsonServer(data.customerId, data.password);
 
-      // Token is stored in localStorage via createJwtForUser; attach as Bearer token for API calls
-      if (token) {
-        if (user.role === 'admin') {
-          navigate('/admin');
-        } else {
-          navigate('/dashboard');
-        }
+      if (user.role === 'admin') {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
       }
     } catch (err) {
       setError(
@@ -127,7 +120,6 @@ export function LoginPage() {
           'radial-gradient(circle at 20% 25%, #DCE8F8 0%, #EBF2FA 45%, #F4F7FB 100%)',
       }}
     >
-      {/* Top Navy Header Bar */}
       <AppBar
         position="static"
         elevation={0}
@@ -162,7 +154,6 @@ export function LoginPage() {
         </Toolbar>
       </AppBar>
 
-      {/* Centered Login Card */}
       <Box
         sx={{
           flexGrow: 1,
@@ -185,15 +176,8 @@ export function LoginPage() {
           }}
         >
           <CardContent sx={{ p: { xs: 3.5, sm: 4.5 } }}>
-            {/* Bank Emblem & Title */}
             <Box sx={{ textAlign: 'center', mb: 3.5 }}>
-              <BankIcon
-                sx={{
-                  fontSize: 48,
-                  color: BRAND.navy,
-                  mb: 0.75,
-                }}
-              />
+              <BankIcon sx={{ fontSize: 48, color: BRAND.navy, mb: 0.75 }} />
               <Typography
                 variant="h4"
                 sx={{
@@ -278,13 +262,17 @@ export function LoginPage() {
                   endAdornment: (
                     <InputAdornment position="end">
                       <IconButton
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        aria-label={
+                          showPassword ? 'Hide password' : 'Show password'
+                        }
                         onClick={() => setShowPassword((prev) => !prev)}
                         edge="end"
                         size="small"
                       >
                         {showPassword ? (
-                          <VisibilityOff sx={{ color: '#64748B', fontSize: 20 }} />
+                          <VisibilityOff
+                            sx={{ color: '#64748B', fontSize: 20 }}
+                          />
                         ) : (
                           <Visibility sx={{ color: '#64748B', fontSize: 20 }} />
                         )}
@@ -357,28 +345,6 @@ export function LoginPage() {
                 </Button>
               </Stack>
             </form>
-
-            <Typography
-              variant="body2"
-              sx={{
-                textAlign: 'center',
-                mt: 3,
-                color: BRAND.textSecondary,
-              }}
-            >
-              Don&apos;t have an account?{' '}
-              <Link
-                onClick={() => navigate('/register')}
-                underline="hover"
-                sx={{
-                  cursor: 'pointer',
-                  color: BRAND.navy,
-                  fontWeight: 600,
-                }}
-              >
-                Register here
-              </Link>
-            </Typography>
           </CardContent>
         </Card>
       </Box>
