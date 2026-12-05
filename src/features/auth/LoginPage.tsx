@@ -93,7 +93,7 @@ export function LoginPage() {
       if (user.role === 'admin') {
         navigate('/admin');
       } else {
-        navigate('/dashboard');
+        navigate('/app');
       }
     } catch (err) {
       setError(
