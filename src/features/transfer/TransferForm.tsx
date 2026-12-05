@@ -15,12 +15,16 @@ import {
   Autocomplete,
   Divider,
   Avatar,
+  Paper,
 } from "@mui/material";
 import SendIcon from "@mui/icons-material/Send";
+import { getCachedUser } from "../../services/jwtSession";
 import { useSendOtpMutation } from "./fundTransferApi";
 import { useGetBeneficiariesQuery } from "../beneficiaries/beneficiariesApi";
+import { useGetAccountsQuery, type Account } from "../accounts/accountsApi";
 
 const transferSchema = z.object({
+  fromAccountId: z.string().min(1, "From account is required"),
   toAccountId: z.string().min(1, "Beneficiary is required"),
   amount: z.number().min(1, "Amount must be greater than 0"),
 });
@@ -36,19 +40,43 @@ interface TransferFormProps {
 export function TransferForm({ error, success, onSuccess }: TransferFormProps) {
   const { data: beneficiaries = [], isLoading: isBeneficiariesLoading } =
     useGetBeneficiariesQuery();
+  const { data: accounts = [], isLoading: isAccountsLoading } =
+    useGetAccountsQuery();
+  const cachedUser = getCachedUser();
 
   const [sendOtp, { isLoading: isSendingOtp }] = useSendOtpMutation();
 
   const transferForm = useForm<TransferFormInputs>({
     resolver: zodResolver(transferSchema),
+    defaultValues: {
+      fromAccountId: accounts.length > 0 ? accounts[0].id : "",
+    },
   });
 
+  const selectedAccountId = transferForm.watch("fromAccountId");
+  const selectedAmount = transferForm.watch("amount");
+  
+  const selectedAccount = accounts.find((acc) => acc.id === selectedAccountId);
+  const selectedBalance = selectedAccount?.balance || 0;
+  const isAmountExceedsBalance = selectedAmount > selectedBalance;
+
   const handleSubmit: SubmitHandler<TransferFormInputs> = async (data) => {
+    if (isAmountExceedsBalance) {
+      return;
+    }
+    if (!cachedUser?.customerId) {
+      console.error('[TransferForm] No customerId available');
+      return;
+    }
     try {
-      const response = await sendOtp(data).unwrap();
+      const response = await sendOtp({
+        customerId: cachedUser.customerId,
+        ...data,
+      }).unwrap();
       onSuccess(data, response.otpId);
-    } catch (err) {
-      console.error(err);
+    } catch (err: unknown) {
+      console.error('[TransferForm] Error:', err);
+      // Error will be handled by parent component via RTK Query error handling
     }
   };
 
@@ -57,11 +85,37 @@ export function TransferForm({ error, success, onSuccess }: TransferFormProps) {
       <CardHeader
         title="New Transfer"
         subheader="Send money to your beneficiaries"
-        titleTypographyProps={{ variant: "h6", fontWeight: 600 }}
-        subheaderTypographyProps={{ variant: "body2" }}
+        slotProps={{
+          title: { variant: "h6", sx: { fontWeight: 600 } },
+          subheader: { variant: "body2" }
+        }}
       />
       <Divider />
       <CardContent>
+        {/* From Account Card */}
+        {selectedAccount && (
+          <Paper
+            elevation={0}
+            sx={{
+              p: 2.5,
+              mb: 3,
+              background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+              borderRadius: 2,
+              color: "white",
+            }}
+          >
+            <Typography variant="body2" sx={{ opacity: 0.9, mb: 0.5 }}>
+              Balance in {selectedAccount.accountType}
+            </Typography>
+            <Typography variant="h5" sx={{ fontWeight: 700 }}>
+              ₹{selectedBalance.toLocaleString("en-IN")}
+            </Typography>
+            <Typography variant="caption" sx={{ opacity: 0.8, display: "block", mt: 1 }}>
+              Account: {selectedAccount.accountNumber}
+            </Typography>
+          </Paper>
+        )}
+
         {error && (
           <Alert
             severity="error"
@@ -110,6 +164,64 @@ export function TransferForm({ error, success, onSuccess }: TransferFormProps) {
 
         <form onSubmit={transferForm.handleSubmit(handleSubmit)}>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+            {/* From Account Selector */}
+            <Controller
+              name="fromAccountId"
+              control={transferForm.control}
+              render={({ field }) => (
+                <Autocomplete
+                  options={accounts}
+                  getOptionLabel={(option) =>
+                    typeof option === "string"
+                      ? option
+                      : `${option.accountType} - ${option.accountNumber}`
+                  }
+                  isOptionEqualToValue={(option, value) => {
+                    if (typeof value === "string") return option.id === value;
+                    return option.id === value.id;
+                  }}
+                  value={
+                    accounts.find((acc) => acc.id === field.value) || null
+                  }
+                  onChange={(_, value) => {
+                    field.onChange(value ? value.id : "");
+                  }}
+                  loading={isAccountsLoading}
+                  disabled={isSendingOtp || isAccountsLoading}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="From Account"
+                      error={!!transferForm.formState.errors.fromAccountId}
+                      helperText={
+                        transferForm.formState.errors.fromAccountId?.message
+                      }
+                    />
+                  )}
+                  renderOption={(props, option) => (
+                    <Box
+                      component="li"
+                      {...props}
+                      sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}
+                    >
+                      <Box>
+                        <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                          {option.accountType}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {option.accountNumber}
+                        </Typography>
+                      </Box>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        ₹{option.balance.toLocaleString("en-IN")}
+                      </Typography>
+                    </Box>
+                  )}
+                />
+              )}
+            />
+
+            {/* To Beneficiary Selector */}
             <Controller
               name="toAccountId"
               control={transferForm.control}
@@ -137,7 +249,7 @@ export function TransferForm({ error, success, onSuccess }: TransferFormProps) {
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="Select Beneficiary"
+                      label="To Beneficiary"
                       error={!!transferForm.formState.errors.toAccountId}
                       helperText={
                         transferForm.formState.errors.toAccountId?.message
@@ -174,6 +286,7 @@ export function TransferForm({ error, success, onSuccess }: TransferFormProps) {
               )}
             />
 
+            {/* Amount Field */}
             <TextField
               fullWidth
               label="Amount (₹)"
@@ -183,8 +296,13 @@ export function TransferForm({ error, success, onSuccess }: TransferFormProps) {
               {...transferForm.register("amount", {
                 valueAsNumber: true,
               })}
-              error={!!transferForm.formState.errors.amount}
-              helperText={transferForm.formState.errors.amount?.message}
+              error={!!transferForm.formState.errors.amount || isAmountExceedsBalance}
+              helperText={
+                transferForm.formState.errors.amount?.message ||
+                (isAmountExceedsBalance
+                  ? `Amount exceeds available balance of ₹${selectedBalance.toLocaleString("en-IN")}`
+                  : "")
+              }
               slotProps={{
                 htmlInput: {
                   step: "1",
@@ -198,7 +316,7 @@ export function TransferForm({ error, success, onSuccess }: TransferFormProps) {
               variant="contained"
               size="large"
               type="submit"
-              disabled={isSendingOtp || isBeneficiariesLoading}
+              disabled={isSendingOtp || isBeneficiariesLoading || isAmountExceedsBalance || isAccountsLoading}
               startIcon={
                 isSendingOtp ? (
                   <CircularProgress size={20} />

@@ -63,8 +63,8 @@
       "id": "ACC004",
       "accountNumber": "2345678902",
       "customerId": "CUST002",
-      "accountType": "Recurring Deposit",
-      "balance": 25000,
+      "accountType": "Current",
+      "balance": 250000,
       "currency": "INR",
       "status": "active",
       "createdAt": "2024-03-05T11:20:00Z"
