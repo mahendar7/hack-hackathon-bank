@@ -21,7 +21,7 @@ import SendIcon from "@mui/icons-material/Send";
 import { getCachedUser } from "../../services/jwtSession";
 import { useSendOtpMutation } from "./fundTransferApi";
 import { useGetBeneficiariesQuery } from "../beneficiaries/beneficiariesApi";
-import { useGetAccountsQuery, type Account } from "../accounts/accountsApi";
+import { useGetAccountsQuery } from "../accounts/accountsApi";
 
 const transferSchema = z.object({
   fromAccountId: z.string().min(1, "From account is required"),
@@ -41,7 +41,7 @@ export function TransferForm({ error, success, onSuccess }: TransferFormProps) {
   const cachedUser = getCachedUser();
   
   const { data: beneficiaries = [], isLoading: isBeneficiariesLoading } =
-    useGetBeneficiariesQuery();
+    useGetBeneficiariesQuery(cachedUser?.customerId || '', { skip: !cachedUser?.customerId });
   const { data: accounts = [], isLoading: isAccountsLoading } =
     useGetAccountsQuery(cachedUser?.customerId || '', { skip: !cachedUser?.customerId });
 
