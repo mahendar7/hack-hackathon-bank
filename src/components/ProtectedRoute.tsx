@@ -7,13 +7,19 @@ import {
   type SessionUser,
   type UserRole,
 } from '../services/jwtSession';
+import { AUTH_ENABLED } from '../app/config';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
   allowedRoles?: UserRole[];
 }
 
-export function ProtectedRoute({
+export function ProtectedRoute(props: ProtectedRouteProps) {
+  // The login check is skipped entirely while authentication is switched off.
+  return AUTH_ENABLED ? <SessionGuard {...props} /> : <>{props.children}</>;
+}
+
+function SessionGuard({
   children,
   allowedRoles,
 }: ProtectedRouteProps) {

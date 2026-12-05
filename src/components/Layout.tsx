@@ -1,162 +1,85 @@
-import { useState } from 'react';
-import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import {
-  AppBar,
-  Toolbar,
-  Container,
-  Button,
-  Box,
-  Drawer,
-  IconButton,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
+import { useState, type ReactNode } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AUTH_ENABLED } from '../app/config';
 import { useAppDispatch } from '../app/hooks';
 import { logout } from '../features/auth/authSlice';
 import { logoutUser } from '../services/jwtSession';
+import { api } from '../services/api';
+import { clearCachedUser } from '../services/jwtSession';
+import { BankIcon, MenuIcon } from './ui/Icons';
 
-export function Layout() {
+const navItems = [
+  { label: 'Dashboard', path: '/app/dashboard' },
+  { label: 'Beneficiaries', path: '/app/beneficiaries' },
+  { label: 'Transfer', path: '/app/transfer' },
+  { label: 'Profile', path: '/app/profile' },
+];
+
+const navStyles = 'rounded-md px-3 py-2 text-left text-sm font-medium hover:bg-white/10';
+
+export function Layout({ children }: { children?: ReactNode }) {
   const navigate = useNavigate();
-  const location = useLocation();
+  // Login lands on /app, which shows the dashboard.
+  const atAppRoot = useLocation().pathname === '/app';
   const dispatch = useAppDispatch();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
-  const navItems = [
-    { label: 'Dashboard', path: '/app/dashboard' },
-    { label: 'Beneficiaries', path: '/app/beneficiaries' },
-    { label: 'Transfer', path: '/app/transfer' },
-    { label: 'Profile', path: '/app/profile' },
-  ];
-
-  const isActive = (path: string) => {
-    // Treat /app as /app/dashboard
-    if (path === '/app/dashboard' && location.pathname === '/app') {
-      return true;
-    }
-    return location.pathname === path;
-  };
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = () => {
     dispatch(logout());
+    clearCachedUser();
+    // Drops cached account data so the next user cannot see it.
+    dispatch(api.util.resetApiState());
     navigate('/login');
     logoutUser(navigate);
   };
 
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen);
-  };
-
-  const drawerContent = (
-    <List>
-      {navItems.map((item) => (
-        <ListItem key={item.path} disablePadding>
-          <ListItemButton
-            selected={isActive(item.path)}
-            onClick={() => {
-              navigate(item.path);
-              setMobileOpen(false);
-            }}
-            sx={{
-              backgroundColor: isActive(item.path) ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
-              '&.Mui-selected': {
-                backgroundColor: 'rgba(255, 255, 255, 0.15)',
-              },
-              '&.Mui-selected:hover': {
-                backgroundColor: 'rgba(255, 255, 255, 0.2)',
-              },
-            }}
-          >
-            <ListItemText primary={item.label} />
-          </ListItemButton>
-        </ListItem>
-      ))}
-    </List>
-  );
-
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <AppBar position="static">
-        <Toolbar>
-          <Box sx={{ flex: 1 }}>
-            <Button
-              color="inherit"
-              onClick={() => navigate('/app/dashboard')}
-              sx={{ fontSize: '1.25rem', fontWeight: 'bold' }}
-            >
-              My Bank
-            </Button>
-          </Box>
+    <div className="flex min-h-screen flex-col">
+      <header className="bg-brand-900 text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between px-4 py-3">
+          <Link to="/app/dashboard" className="flex items-center gap-2 text-xl font-bold">
+            <BankIcon className="size-6" />
+            My Bank
+          </Link>
 
-          {isMobile ? (
-            <>
-              <IconButton
-                color="inherit"
-                aria-label="open drawer"
-                onClick={handleDrawerToggle}
-              >
-                <MenuIcon />
-              </IconButton>
-              <Drawer
-                anchor="right"
-                open={mobileOpen}
-                onClose={handleDrawerToggle}
-              >
-                {drawerContent}
-              </Drawer>
-            </>
-          ) : (
-            <>
-              <Box sx={{ display: 'flex', gap: 2 }}>
-                {navItems.map((item) => (
-                  <Button
-                    key={item.path}
-                    color="inherit"
-                    onClick={() => navigate(item.path)}
-                    sx={{
-                      position: 'relative',
-                      fontWeight: isActive(item.path) ? 600 : 500,
-                      opacity: isActive(item.path) ? 1 : 0.8,
-                      '&::after': {
-                        content: '""',
-                        position: 'absolute',
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        height: '3px',
-                        backgroundColor: 'white',
-                        borderRadius: '2px 2px 0 0',
-                        opacity: isActive(item.path) ? 1 : 0,
-                        transition: 'opacity 0.3s ease',
-                      },
-                      '&:hover::after': {
-                        opacity: 0.5,
-                      },
-                    }}
-                  >
-                    {item.label}
-                  </Button>
-                ))}
-              </Box>
-              <Box sx={{ ml: 2 }}>
-                <Button color="inherit" onClick={handleLogout}>
-                  Logout
-                </Button>
-              </Box>
-            </>
-          )}
-        </Toolbar>
-      </AppBar>
+          <button
+            type="button"
+            className="rounded-md p-2 hover:bg-white/10 sm:hidden"
+            aria-label="Toggle navigation"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <MenuIcon className="size-6" />
+          </button>
 
-      <Container maxWidth="lg" sx={{ py: 3, flex: 1 }}>
-        <Outlet />
-      </Container>
-    </Box>
+          <nav
+            className={`${menuOpen ? 'flex' : 'hidden'} w-full flex-col gap-1 pt-2 sm:flex sm:w-auto sm:flex-row sm:pt-0`}
+          >
+            {navItems.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                onClick={() => setMenuOpen(false)}
+                className={({ isActive }) => {
+                  const current = isActive || (atAppRoot && item.path === '/app/dashboard');
+                  return `${navStyles} ${current ? 'bg-white/15' : ''}`;
+                }}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+            {AUTH_ENABLED && (
+              <button type="button" onClick={handleLogout} className={navStyles}>
+                Logout
+              </button>
+            )}
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+        {children ?? <Outlet />}
+      </main>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Component } from 'react';
-import { Box, Typography, Button, Container } from '@mui/material';
+import { buttonStyles } from './ui/styles';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -32,28 +32,15 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (this.state.hasError) {
       return (
-        <Container maxWidth="sm">
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              minHeight: '100vh',
-              textAlign: 'center',
-            }}
-          >
-            <Typography variant="h4" sx={{ mb: 2 }}>
-              Oops! Something went wrong.
-            </Typography>
-            <Typography variant="body1" sx={{ mb: 3, color: 'text.secondary' }}>
-              {this.state.error?.message || 'An unexpected error occurred'}
-            </Typography>
-            <Button variant="contained" onClick={this.handleReset}>
-              Try Again
-            </Button>
-          </Box>
-        </Container>
+        <div className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
+          <h1 className="mb-3 text-3xl font-bold">Oops! Something went wrong.</h1>
+          <p className="mb-6 text-slate-600">
+            {this.state.error?.message || 'An unexpected error occurred'}
+          </p>
+          <button type="button" className={buttonStyles.primary} onClick={this.handleReset}>
+            Try Again
+          </button>
+        </div>
       );
     }
 

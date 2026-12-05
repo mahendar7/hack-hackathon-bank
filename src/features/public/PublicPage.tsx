@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   AppBar,
   Toolbar,
@@ -197,12 +197,10 @@ export function PublicPage() {
         <Container maxWidth="lg">
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
-            justifyContent="space-between"
-            alignItems={{ xs: 'flex-start', sm: 'center' }}
             spacing={1}
-            sx={{ py: 0.75 }}
+            sx={{ justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, py: 0.75 }}
           >
-            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+            <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
               {SEGMENTS.map((seg, idx) => (
                 <Button
                   key={seg}
@@ -322,8 +320,8 @@ export function PublicPage() {
         }}
       >
         <Container maxWidth="lg">
-          <Grid container spacing={4} alignItems="center">
-            <Grid item xs={12} md={7}>
+          <Grid container spacing={4} sx={{ alignItems: 'center' }}>
+            <Grid size={{ xs: 12, md: 7 }}>
               <Chip
                 label={`${SEGMENTS[segmentIndex]} Banking Portal`}
                 size="small"
@@ -381,7 +379,7 @@ export function PublicPage() {
               </Button>
             </Grid>
 
-            <Grid item xs={12} md={5}>
+            <Grid size={{ xs: 12, md: 5 }}>
               <Paper
                 elevation={0}
                 sx={{
@@ -499,10 +497,8 @@ export function PublicPage() {
       <Container maxWidth="lg" sx={{ py: 5, flexGrow: 1 }}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
-          justifyContent="space-between"
-          alignItems={{ xs: 'flex-start', sm: 'center' }}
           spacing={2}
-          sx={{ mb: 3 }}
+          sx={{ justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 3 }}
         >
           <Box>
             <Typography
@@ -547,7 +543,7 @@ export function PublicPage() {
 
         <Grid container spacing={3} sx={{ mb: 5 }}>
           {activeProducts.map((item) => (
-            <Grid item xs={12} md={4} key={item.title}>
+            <Grid size={{ xs: 12, md: 4 }} key={item.title}>
               <Card
                 elevation={0}
                 sx={{
@@ -618,7 +614,7 @@ export function PublicPage() {
         </Grid>
 
         <Grid container spacing={3}>
-          <Grid item xs={12} md={6}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <Card
               elevation={0}
               sx={{
@@ -631,9 +627,8 @@ export function PublicPage() {
               <CardContent sx={{ p: 3.5 }}>
                 <Stack
                   direction="row"
-                  alignItems="center"
                   spacing={1.2}
-                  sx={{ mb: 1.5 }}
+                  sx={{ alignItems: 'center', mb: 1.5 }}
                 >
                   <CurrentIcon sx={{ color: BRAND.navy }} />
                   <Typography
@@ -657,7 +652,7 @@ export function PublicPage() {
             </Card>
           </Grid>
 
-          <Grid item xs={12} md={6}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <Card
               elevation={0}
               sx={{
@@ -670,9 +665,8 @@ export function PublicPage() {
               <CardContent sx={{ p: 3.5 }}>
                 <Stack
                   direction="row"
-                  alignItems="center"
                   spacing={1.2}
-                  sx={{ mb: 1.5 }}
+                  sx={{ alignItems: 'center', mb: 1.5 }}
                 >
                   <PrivacyIcon sx={{ color: '#16A34A' }} />
                   <Typography
@@ -691,7 +685,7 @@ export function PublicPage() {
                   Fund transfers are processed only after OTP validation matches
                   the active transaction.
                 </Typography>
-                <Stack direction="row" alignItems="center" spacing={0.8}>
+                <Stack direction="row" spacing={0.8} sx={{ alignItems: 'center' }}>
                   <LockIcon sx={{ fontSize: 16, color: '#16A34A' }} />
                   <Typography
                     variant="caption"
@@ -710,12 +704,11 @@ export function PublicPage() {
       <Box sx={{ bgcolor: '#FFFFFF', pt: 4.5, pb: 3 }}>
         <Container maxWidth="lg">
           <Grid container spacing={4} sx={{ mb: 3.5 }}>
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <Stack
                 direction="row"
-                alignItems="center"
                 spacing={1}
-                sx={{ mb: 1.5 }}
+                sx={{ alignItems: 'center', mb: 1.5 }}
               >
                 <BankIcon sx={{ fontSize: 24, color: BRAND.navy }} />
                 <Typography
@@ -734,7 +727,7 @@ export function PublicPage() {
               </Typography>
             </Grid>
 
-            <Grid item xs={6} sm={4} md={3}>
+            <Grid size={{ xs: 6, sm: 4, md: 3 }}>
               <Typography
                 variant="subtitle2"
                 sx={{ fontWeight: 700, color: BRAND.textPrimary, mb: 1.5 }}
@@ -764,7 +757,7 @@ export function PublicPage() {
               </Stack>
             </Grid>
 
-            <Grid item xs={6} sm={4} md={2}>
+            <Grid size={{ xs: 6, sm: 4, md: 2 }}>
               <Typography
                 variant="subtitle2"
                 sx={{ fontWeight: 700, color: BRAND.textPrimary, mb: 1.5 }}
@@ -787,7 +780,7 @@ export function PublicPage() {
               </Stack>
             </Grid>
 
-            <Grid item xs={12} sm={4} md={3}>
+            <Grid size={{ xs: 12, sm: 4, md: 3 }}>
               <Typography
                 variant="subtitle2"
                 sx={{ fontWeight: 700, color: BRAND.textPrimary, mb: 1.5 }}
@@ -795,7 +788,7 @@ export function PublicPage() {
                 Security &amp; Support
               </Typography>
               <Stack spacing={1}>
-                <Stack direction="row" alignItems="center" spacing={0.8}>
+                <Stack direction="row" spacing={0.8} sx={{ alignItems: 'center' }}>
                   <SupportIcon sx={{ fontSize: 16, color: BRAND.navy }} />
                   <Typography
                     variant="body2"
@@ -804,7 +797,7 @@ export function PublicPage() {
                     24x7 Customer Desk
                   </Typography>
                 </Stack>
-                <Stack direction="row" alignItems="center" spacing={0.8}>
+                <Stack direction="row" spacing={0.8} sx={{ alignItems: 'center' }}>
                   <CardIcon sx={{ fontSize: 16, color: BRAND.navy }} />
                   <Typography
                     variant="body2"
@@ -820,9 +813,7 @@ export function PublicPage() {
           <Divider sx={{ borderColor: BRAND.border, mb: 2.5 }} />
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
-            justifyContent="space-between"
-            alignItems="center"
-            spacing={1}
+            spacing={1} sx={{ justifyContent: 'space-between', alignItems: 'center' }}
           >
             <Typography variant="caption" sx={{ color: BRAND.textSecondary }}>
               © {new Date().getFullYear()} HCL Bank. All rights reserved.

@@ -1,4 +1,5 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import { AUTH_ENABLED } from "./config";
 import { Layout } from "../components/Layout";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 import { ErrorBoundary } from "../components/ErrorBoundary";
@@ -11,13 +12,17 @@ import { FundTransferPage } from "../features/transfer/FundTransferPage";
 import { ProfilePage } from "../features/profile/ProfilePage";
 import { PublicPage } from "../features/public/PublicPage";
 
+const toDashboard = <Navigate to="/app/dashboard" replace />;
+
 export const router = createBrowserRouter([
   {
     path: "/",
-    element: (
+    element: AUTH_ENABLED ? (
       <ErrorBoundary>
         <PublicPage />
       </ErrorBoundary>
+    ) : (
+      toDashboard
     ),
   },
   {
@@ -92,10 +97,12 @@ export const router = createBrowserRouter([
   },
   {
     path: "/login",
-    element: (
+    element: AUTH_ENABLED ? (
       <ErrorBoundary>
         <LoginPage />
       </ErrorBoundary>
+    ) : (
+      toDashboard
     ),
   },
   {
