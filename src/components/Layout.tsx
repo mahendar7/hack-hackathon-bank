@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Outlet } from 'react-router-dom';
+import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import {
   AppBar,
   Toolbar,
@@ -21,6 +21,7 @@ import { logout } from '../features/auth/authSlice';
 
 export function Layout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useAppDispatch();
   const [mobileOpen, setMobileOpen] = useState(false);
   const theme = useTheme();
@@ -32,6 +33,14 @@ export function Layout() {
     { label: 'Transfer', path: '/app/transfer' },
     { label: 'Profile', path: '/app/profile' },
   ];
+
+  const isActive = (path: string) => {
+    // Treat /app as /app/dashboard
+    if (path === '/app/dashboard' && location.pathname === '/app') {
+      return true;
+    }
+    return location.pathname === path;
+  };
 
   const handleLogout = () => {
     dispatch(logout());
@@ -47,9 +56,19 @@ export function Layout() {
       {navItems.map((item) => (
         <ListItem key={item.path} disablePadding>
           <ListItemButton
+            selected={isActive(item.path)}
             onClick={() => {
               navigate(item.path);
               setMobileOpen(false);
+            }}
+            sx={{
+              backgroundColor: isActive(item.path) ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
+              '&.Mui-selected': {
+                backgroundColor: 'rgba(255, 255, 255, 0.15)',
+              },
+              '&.Mui-selected:hover': {
+                backgroundColor: 'rgba(255, 255, 255, 0.2)',
+              },
             }}
           >
             <ListItemText primary={item.label} />
@@ -98,6 +117,26 @@ export function Layout() {
                     key={item.path}
                     color="inherit"
                     onClick={() => navigate(item.path)}
+                    sx={{
+                      position: 'relative',
+                      fontWeight: isActive(item.path) ? 600 : 500,
+                      opacity: isActive(item.path) ? 1 : 0.8,
+                      '&::after': {
+                        content: '""',
+                        position: 'absolute',
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        height: '3px',
+                        backgroundColor: 'white',
+                        borderRadius: '2px 2px 0 0',
+                        opacity: isActive(item.path) ? 1 : 0,
+                        transition: 'opacity 0.3s ease',
+                      },
+                      '&:hover::after': {
+                        opacity: 0.5,
+                      },
+                    }}
                   >
                     {item.label}
                   </Button>

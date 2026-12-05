@@ -6,8 +6,12 @@ const baseQuery = fetchBaseQuery({
   baseUrl: import.meta.env.VITE_API_URL || '/api',
   prepareHeaders: (headers, { getState }) => {
     const token = (getState() as RootState).auth.token;
-    if (token) {
-      headers.set('authorization', `Bearer ${token}`);
+    
+    // Use token from auth state or dummy token for development
+    const authToken = token || import.meta.env.VITE_DUMMY_TOKEN || 'dummy-token-dev-123456';
+    
+    if (authToken) {
+      headers.set('authorization', `Bearer ${authToken}`);
     }
     return headers;
   },
