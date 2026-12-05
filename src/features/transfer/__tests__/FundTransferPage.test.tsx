@@ -26,7 +26,7 @@ vi.mock('../RecentTransactions', () => ({
 describe('FundTransferPage', () => {
   it('should render page title', () => {
     render(<FundTransferPage />);
-    expect(screen.getByText('Fund Transfer')).toBeDefined();
+    expect(screen.getByText('Transfer Form')).toBeDefined();
   });
 
   it('should render transfer form on initial load', () => {
