@@ -224,12 +224,14 @@ export function LoginPage() {
                 {...register('customerId')}
                 error={!!errors.customerId}
                 helperText={errors.customerId?.message}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <PersonIcon sx={{ color: '#64748B', fontSize: 20 }} />
-                    </InputAdornment>
-                  ),
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <PersonIcon sx={{ color: '#64748B', fontSize: 20 }} />
+                      </InputAdornment>
+                    ),
+                  },
                 }}
                 sx={{
                   mb: 1.5,
@@ -253,32 +255,34 @@ export function LoginPage() {
                 {...register('password')}
                 error={!!errors.password}
                 helperText={errors.password?.message}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <LockIcon sx={{ color: '#64748B', fontSize: 20 }} />
-                    </InputAdornment>
-                  ),
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        aria-label={
-                          showPassword ? 'Hide password' : 'Show password'
-                        }
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        edge="end"
-                        size="small"
-                      >
-                        {showPassword ? (
-                          <VisibilityOff
-                            sx={{ color: '#64748B', fontSize: 20 }}
-                          />
-                        ) : (
-                          <Visibility sx={{ color: '#64748B', fontSize: 20 }} />
-                        )}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LockIcon sx={{ color: '#64748B', fontSize: 20 }} />
+                      </InputAdornment>
+                    ),
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          aria-label={
+                            showPassword ? 'Hide password' : 'Show password'
+                          }
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          edge="end"
+                          size="small"
+                        >
+                          {showPassword ? (
+                            <VisibilityOff
+                              sx={{ color: '#64748B', fontSize: 20 }}
+                            />
+                          ) : (
+                            <Visibility sx={{ color: '#64748B', fontSize: 20 }} />
+                          )}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  },
                 }}
                 sx={{
                   mb: 2.5,
