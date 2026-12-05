@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useSetAtom } from 'jotai';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { AUTH_ENABLED } from '../app/config';
-import { logoutAtom } from '../features/auth/authAtoms';
+import { useAppDispatch } from '../app/hooks';
+import { logout } from '../features/auth/authSlice';
+import { api } from '../services/api';
 import { BankIcon, MenuIcon } from './ui/Icons';
 
 const navItems = [
@@ -16,11 +17,13 @@ const navStyles = 'rounded-md px-3 py-2 text-left text-sm font-medium hover:bg-w
 
 export function Layout() {
   const navigate = useNavigate();
-  const logout = useSetAtom(logoutAtom);
+  const dispatch = useAppDispatch();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = () => {
-    logout();
+    dispatch(logout());
+    // Drops cached account data so the next user cannot see it.
+    dispatch(api.util.resetApiState());
     navigate('/login');
   };
 

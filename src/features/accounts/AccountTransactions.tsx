@@ -1,12 +1,13 @@
-import { useMemo } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { useAtom, useAtomValue } from 'jotai';
 import { Alert } from '../../components/ui/Alert';
 import { Spinner } from '../../components/ui/Spinner';
 import { TextField } from '../../components/ui/TextField';
 import { buttonStyles } from '../../components/ui/styles';
-import { createTransactionsAtom, dateSearchAtom, LAST_LIMIT } from './atoms';
+import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { useGetTransactionsQuery } from './accountsApi';
+import { LAST_LIMIT } from './constants';
+import { setDateSearch } from './dateSearchSlice';
 import { dateSearchSchema, type DateSearch } from './schemas';
 import { TransactionsTable } from './TransactionsTable';
 
@@ -17,7 +18,8 @@ export function AccountTransactions({ accountId }: { accountId: string }) {
   // caching it, Clear leaves the old dates in the inputs.
   'use no memo';
 
-  const [savedSearch, setSearch] = useAtom(dateSearchAtom);
+  const dispatch = useAppDispatch();
+  const savedSearch = useAppSelector((state) => state.dateSearch.active);
   const search = savedSearch?.accountId === accountId ? savedSearch : null;
 
   const {
@@ -30,15 +32,18 @@ export function AccountTransactions({ accountId }: { accountId: string }) {
     defaultValues: search ? { from: search.from, to: search.to } : EMPTY,
   });
 
-  const transactionsAtom = useMemo(
-    () => createTransactionsAtom(accountId, search && { from: search.from, to: search.to }),
-    [accountId, search],
+  // A date search returns every match; otherwise only the latest transactions.
+  const { currentData, isError } = useGetTransactionsQuery(
+    {
+      accountIds: [accountId],
+      ...(search ? { from: search.from, to: search.to } : { limit: LAST_LIMIT }),
+    },
+    { refetchOnMountOrArgChange: true },
   );
-  const transactions = useAtomValue(transactionsAtom);
 
   const handleClear = () => {
     reset(EMPTY);
-    setSearch(null);
+    dispatch(setDateSearch(null));
   };
 
   return (
@@ -49,7 +54,7 @@ export function AccountTransactions({ accountId }: { accountId: string }) {
 
       <form
         noValidate
-        onSubmit={handleSubmit((values) => setSearch({ ...values, accountId }))}
+        onSubmit={handleSubmit((values) => dispatch(setDateSearch({ ...values, accountId })))}
         className="mb-4 flex flex-wrap items-start gap-4"
       >
         <TextField type="date" label="From date" {...register('from')} error={errors.from?.message} />
@@ -65,10 +70,10 @@ export function AccountTransactions({ accountId }: { accountId: string }) {
         </div>
       </form>
 
-      {transactions.state === 'hasError' ? (
+      {isError ? (
         <Alert severity="error">Unable to load transactions.</Alert>
-      ) : transactions.state === 'hasData' ? (
-        <TransactionsTable transactions={transactions.data} amountBeforeRemarks />
+      ) : currentData ? (
+        <TransactionsTable transactions={currentData} amountBeforeRemarks />
       ) : (
         <Spinner label="Loading transactions" />
       )}

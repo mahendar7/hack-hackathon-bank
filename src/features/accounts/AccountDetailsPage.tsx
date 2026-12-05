@@ -1,20 +1,20 @@
-import { useMemo, type ReactNode } from 'react';
-import { useAtomValue } from 'jotai';
+import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Alert } from '../../components/ui/Alert';
 import { ArrowLeftIcon } from '../../components/ui/Icons';
 import { Spinner } from '../../components/ui/Spinner';
 import { buttonStyles, cardStyles } from '../../components/ui/styles';
-import { ApiError } from '../../services/apiClient';
 import { AccountTransactions } from './AccountTransactions';
-import { createAccountAtom, MOCK_CUSTOMER_ID } from './atoms';
+import { useGetAccountHolderNameQuery, useGetAccountQuery } from './accountsApi';
+import { MOCK_CUSTOMER_ID } from './constants';
 import { formatCurrency, formatDate } from './formatters';
 import { StatusBadge } from './StatusBadge';
 
 export function AccountDetailsPage() {
   const { id = '' } = useParams<{ id: string }>();
-  const accountAtom = useMemo(() => createAccountAtom(id, MOCK_CUSTOMER_ID), [id]);
-  const resource = useAtomValue(accountAtom);
+  const accountQuery = useGetAccountQuery(id, { refetchOnMountOrArgChange: true });
+  const holderQuery = useGetAccountHolderNameQuery(MOCK_CUSTOMER_ID);
+  const account = accountQuery.currentData;
 
   const backLink = (
     <Link to="/app/dashboard" className={`${buttonStyles.text} mb-2 -ml-4`}>
@@ -23,18 +23,14 @@ export function AccountDetailsPage() {
     </Link>
   );
 
-  if (resource.state === 'loading') {
-    return <Spinner label="Loading account" />;
-  }
-
   // Another customer's account is reported the same way as a missing one.
   // This is display only: the real access check belongs in the backend.
   const notFound =
-    resource.state === 'hasData'
-      ? resource.data.account.customerId !== MOCK_CUSTOMER_ID
-      : resource.error instanceof ApiError && resource.error.status === 404;
+    (accountQuery.error && 'status' in accountQuery.error && accountQuery.error.status === 404) ||
+    (account && account.customerId !== MOCK_CUSTOMER_ID);
+  const failed = accountQuery.isError || holderQuery.isError;
 
-  if (resource.state === 'hasError' || notFound) {
+  if (notFound || failed) {
     return (
       <div>
         {backLink}
@@ -47,7 +43,11 @@ export function AccountDetailsPage() {
     );
   }
 
-  const { account, holderName } = resource.data;
+  if (!account || holderQuery.data === undefined) {
+    return <Spinner label="Loading account" />;
+  }
+
+  const holderName = holderQuery.data;
 
   const isActive = account.status === 'active';
 

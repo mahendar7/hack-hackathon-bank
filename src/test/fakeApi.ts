@@ -8,11 +8,14 @@ type Reply = { status?: number; body: unknown };
  */
 export function fakeApi(handler: (url: URL) => Reply) {
   const requests: URL[] = [];
-  vi.stubGlobal('fetch', async (input: string) => {
-    const url = new URL(input, 'http://localhost');
+  vi.stubGlobal('fetch', async (input: Request) => {
+    const url = new URL(input.url);
     requests.push(url);
     const { status = 200, body } = handler(url);
-    return new Response(JSON.stringify(body), { status });
+    return new Response(JSON.stringify(body), {
+      status,
+      headers: { 'content-type': 'application/json' },
+    });
   });
   return requests;
 }

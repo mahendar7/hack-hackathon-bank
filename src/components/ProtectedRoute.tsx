@@ -1,6 +1,5 @@
-import { useAtomValue } from 'jotai';
 import { Navigate } from 'react-router-dom';
-import { tokenAtom, userAtom } from '../features/auth/authAtoms';
+import { useAppSelector } from '../app/hooks';
 import type { User } from '../types/index';
 
 interface ProtectedRouteProps {
@@ -12,8 +11,8 @@ export function ProtectedRoute({
   children,
   allowedRoles,
 }: ProtectedRouteProps) {
-  const token = useAtomValue(tokenAtom);
-  const user = useAtomValue(userAtom);
+  const token = useAppSelector((state) => state.auth.token);
+  const user = useAppSelector((state) => state.auth.user);
 
   if (!token) {
     return <Navigate to="/login" replace />;

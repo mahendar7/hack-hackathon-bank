@@ -1,31 +1,37 @@
-import { useMemo } from 'react';
-import { useAtomValue } from 'jotai';
 import { Link } from 'react-router-dom';
 import { Alert } from '../../components/ui/Alert';
 import { ArrowRightIcon } from '../../components/ui/Icons';
 import { Spinner } from '../../components/ui/Spinner';
 import { buttonStyles } from '../../components/ui/styles';
 import { AccountCard } from './AccountCard';
-import { createSummaryAtom, MOCK_CUSTOMER_ID } from './atoms';
+import { useGetAccountsQuery, useGetTransactionsQuery } from './accountsApi';
+import { MOCK_CUSTOMER_ID, RECENT_LIMIT } from './constants';
 import { TransactionsTable } from './TransactionsTable';
 
 export function DashboardPage() {
-  const summaryAtom = useMemo(() => createSummaryAtom(MOCK_CUSTOMER_ID), []);
-  const summary = useAtomValue(summaryAtom);
+  // Data is re-fetched each time the page opens, so balances and status stay current.
+  const accountsQuery = useGetAccountsQuery(MOCK_CUSTOMER_ID, {
+    refetchOnMountOrArgChange: true,
+  });
+  const accounts = accountsQuery.data ?? [];
 
-  if (summary.state === 'loading') {
+  const transactionsQuery = useGetTransactionsQuery(
+    { accountIds: accounts.map((a) => a.id), limit: RECENT_LIMIT },
+    // Without account IDs the API would return every customer's transactions.
+    { skip: accounts.length === 0, refetchOnMountOrArgChange: true },
+  );
+
+  if (accountsQuery.isLoading) {
     return <Spinner label="Loading accounts" />;
   }
 
-  if (summary.state === 'hasError') {
+  if (accountsQuery.isError) {
     return (
       <Alert severity="error">
         Unable to load accounts. Check that the mock API is running on port 3001.
       </Alert>
     );
   }
-
-  const { accounts, transactions } = summary.data;
 
   return (
     <div>
@@ -49,7 +55,13 @@ export function DashboardPage() {
             </Link>
           </div>
 
-          <TransactionsTable transactions={transactions} accounts={accounts} />
+          {transactionsQuery.isError ? (
+            <Alert severity="error">Unable to load transactions.</Alert>
+          ) : transactionsQuery.currentData ? (
+            <TransactionsTable transactions={transactionsQuery.currentData} accounts={accounts} />
+          ) : (
+            <Spinner label="Loading transactions" />
+          )}
         </>
       )}
     </div>

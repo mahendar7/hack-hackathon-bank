@@ -19,6 +19,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    // Requests in tests need an absolute address; no server is contacted.
+    env: { VITE_API_URL: "http://localhost/api" },
     setupFiles: "./src/setupTests.ts",
   },
 });
