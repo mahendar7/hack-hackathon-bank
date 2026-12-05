@@ -1,0 +1,39 @@
+{
+  "presets": [
+    ["@babel/preset-react", { "runtime": "automatic" }],
+    "@babel/preset-typescript"
+  ],
+  "plugins": [
+    [
+      "babel-plugin-react-compiler",
+      {
+        "target": "19",
+        "runtimeModule": "react/compiler-runtime"
+      }
+    ]
+  ],
+  "env": {
+    "development": {
+      "plugins": [
+        [
+          "babel-plugin-react-compiler",
+          {
+            "target": "19",
+            "runtimeModule": "react/compiler-runtime"
+          }
+        ]
+      ]
+    },
+    "production": {
+      "plugins": [
+        [
+          "babel-plugin-react-compiler",
+          {
+            "target": "19",
+            "runtimeModule": "react/compiler-runtime"
+          }
+        ]
+      ]
+    }
+  }
+}

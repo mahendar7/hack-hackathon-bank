@@ -1,0 +1,15 @@
+export default {
+  presets: [
+    ['@babel/preset-react', { runtime: 'automatic' }],
+    '@babel/preset-typescript',
+  ],
+  plugins: [
+    [
+      'babel-plugin-react-compiler',
+      {
+        target: '19',
+        runtimeModule: 'react/compiler-runtime',
+      },
+    ],
+  ],
+};
