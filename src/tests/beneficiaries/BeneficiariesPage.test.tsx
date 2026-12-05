@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { configureStore } from '@reduxjs/toolkit';
-import authReducer, { setCredentials } from '../auth/authSlice';
+import authReducer, { setCredentials } from '../../features/auth/authSlice';
 import { api } from '../../services/api';
-import { BeneficiariesPage } from './BeneficiariesPage';
+import { BeneficiariesPage } from '../../features/beneficiaries/BeneficiariesPage';
 import type { Account, Beneficiary } from '../../types/index';
 
 // ---------------------------------------------------------------------------

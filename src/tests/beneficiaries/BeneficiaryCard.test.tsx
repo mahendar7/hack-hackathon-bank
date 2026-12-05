@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { BeneficiaryCard } from './BeneficiaryCard';
+import { BeneficiaryCard } from '../../features/beneficiaries/BeneficiaryCard';
 import type { Beneficiary } from '../../types/index';
 
 const beneficiary: Beneficiary = {

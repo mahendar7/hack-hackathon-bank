@@ -5,8 +5,8 @@ import {
   beneficiaryValidationSchema,
   checkBeneficiaryBusinessRules,
   toBeneficiaryFormData,
-} from './beneficiaryValidation';
-import type { BeneficiaryFormValues } from './beneficiaryValidation';
+} from '../../features/beneficiaries/beneficiaryValidation';
+import type { BeneficiaryFormValues } from '../../features/beneficiaries/beneficiaryValidation';
 
 const valid: BeneficiaryFormValues = {
   name: 'Amit Patel',

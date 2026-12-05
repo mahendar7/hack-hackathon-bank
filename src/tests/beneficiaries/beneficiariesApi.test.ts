@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { configureStore } from '@reduxjs/toolkit';
-import authReducer from '../auth/authSlice';
+import authReducer from '../../features/auth/authSlice';
 import { api } from '../../services/api';
-import { beneficiariesApi, getApiErrorMessage } from './beneficiariesApi';
+import { beneficiariesApi, getApiErrorMessage } from '../../features/beneficiaries/beneficiariesApi';
 import type { Beneficiary } from '../../types/index';
 
 const amit: Beneficiary = {

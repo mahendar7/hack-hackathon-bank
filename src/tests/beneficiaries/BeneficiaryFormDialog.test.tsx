@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { BeneficiaryFormDialog } from './BeneficiaryFormDialog';
+import { BeneficiaryFormDialog } from '../../features/beneficiaries/BeneficiaryFormDialog';
 import type { Beneficiary } from '../../types/index';
 
 const existing: Beneficiary = {

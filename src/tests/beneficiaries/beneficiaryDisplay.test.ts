@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BENEFICIARY_RELATIONSHIPS } from '../../types/index';
-import { RELATIONSHIP_COLOR, formatDate, getInitials, maskAccountNumber } from './beneficiaryDisplay';
+import { RELATIONSHIP_COLOR, formatDate, getInitials, maskAccountNumber } from '../../features/beneficiaries/beneficiaryDisplay';
 
 describe('getInitials', () => {
   it.each([
